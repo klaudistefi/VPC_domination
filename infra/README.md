@@ -14,8 +14,9 @@ Its service-managed router routes are ignored by Terraform.
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
 access. This file is ignored by Git; do not put private keys in Terraform.
 The servers have private interfaces only: `bastion-01` on DMZ, `mgmt-01` on
-MGMT, and `db-01` on DB. The `fi-hel1-lb1` load balancer exposes bastion SSH on
-public TCP port 22; its hostname is available as the `bastion_ssh_hostname` output.
+MGMT, `db-01` on DB, and `app-01` on App. The `fi-hel1-lb1` load balancer
+exposes bastion SSH on public TCP port 22; its hostname is available as the
+`bastion_ssh_hostname` output.
 The load balancer proxies connections, so the bastion sees the load balancer's
 private address rather than the client's address.
 
@@ -24,6 +25,38 @@ incoming traffic dropped and outgoing traffic accepted. Attach it and enable
 the private firewall on each additional DB server. UpCloud applies private
 firewall settings after server startup, so the policy is not guaranteed from
 first boot. The ruleset does not filter other resources on DB net.
+
+The `app-servers` SDN firewall ruleset is attached to `app-01`, with unmatched
+incoming traffic dropped and outgoing traffic accepted. It permits SSH from
+the bastion and MGMT, SNMP on UDP port 161 from MGMT, and HTTP/HTTPS from DMZ.
+As with DB, this protects the attached server rather than all of App net and
+is not guaranteed from first boot.
+
+### Costs and stopping unused servers
+
+The configured Starter servers are billable. The NAT gateway and load
+balancer use the complimentary Essentials plans, subject to UpCloud's
+[limits](https://upcloud.com/docs/getting-started/upcloud-essentials/).
+Storage and other resources or upgrades may also incur charges; check the
+account's billing and current pricing.
+
+Stop servers when they are not needed to avoid running idle workloads. Stopping
+them makes their services unavailable, including SSH access through the
+bastion. **Starter servers continue to be billed while stopped**, so stopping
+them does not eliminate their plan charges. See
+[UpCloud's server pricing guidance](https://upcloud.com/global/solutions/starter-plans/).
+
+Use the configured server names to stop or start all four servers:
+
+```sh
+upctl server stop --wait bastion-01 mgmt-01 db-01 app-01
+upctl server start bastion-01 mgmt-01 db-01 app-01
+upctl server list
+```
+
+Run the stop or start command as needed; `--wait` waits for the servers to stop.
+Confirm their status with `upctl server list`. Commands also accept individual
+server names or UUIDs.
 
 ### SSH jump host
 
@@ -56,13 +89,12 @@ Host mgmt-01
     IdentitiesOnly yes
     ProxyJump upcloud-bastion
 
-# Pattern for additional internal VMs:
-# Host app-01
-#     HostName <app-private-ip>
-#     User <your-user>
-#     IdentityFile ~/.ssh/upcloud_ed25519
-#     IdentitiesOnly yes
-#     ProxyJump upcloud-bastion
+Host app-01
+    HostName <app-private-ip>
+    User root
+    IdentityFile ~/.ssh/upcloud_ed25519
+    IdentitiesOnly yes
+    ProxyJump upcloud-bastion
 ```
 
 Then connect with `ssh mgmt-01`. The private key must match a public key
