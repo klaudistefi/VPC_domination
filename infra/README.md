@@ -126,7 +126,7 @@ target, and the target's firewall must allow SSH from the DMZ network.
 
 ### upctl
 
-Upctl is hancy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from upclit Github page.
+Upctl is handy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from upclit Github page.
 
 #### Check what is actually configured
 
