@@ -13,8 +13,8 @@ Its service-managed router routes are ignored by Terraform.
 
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
 access. This file is ignored by Git; do not put private keys in Terraform.
-The servers have private interfaces only: `bastion-01` on DMZ, `mgmt-01` on
-MGMT, `db-01` on DB, and `app-01` on App. The `fi-hel1-lb1` load balancer
+The servers have private interfaces only: `bastion-01` and `proxy-01` on DMZ,
+`mgmt-01` on MGMT, `db-01` on DB, and `app-01` on App. The `fi-hel1-lb1` load balancer
 exposes bastion SSH on public TCP port 22; its hostname is available as the
 `bastion_ssh_hostname` output.
 The load balancer proxies connections, so the bastion sees the load balancer's
@@ -46,11 +46,11 @@ bastion. **Starter servers continue to be billed while stopped**, so stopping
 them does not eliminate their plan charges. See
 [UpCloud's server pricing guidance](https://upcloud.com/global/solutions/starter-plans/).
 
-Use the configured server names to stop or start all four servers:
+Use the configured server names to stop or start all five servers:
 
 ```sh
-upctl server stop --wait bastion-01 mgmt-01 db-01 app-01
-upctl server start bastion-01 mgmt-01 db-01 app-01
+upctl server stop --wait bastion-01 proxy-01 mgmt-01 db-01 app-01
+upctl server start bastion-01 proxy-01 mgmt-01 db-01 app-01
 upctl server list
 ```
 
