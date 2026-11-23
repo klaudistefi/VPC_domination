@@ -56,5 +56,21 @@ resource "upcloud_network" "app" {
 
 resource "upcloud_router" "sdn" {
   name = "SDN Router"
+
+  lifecycle {
+    # UpCloud manages the NAT gateway's static route.
+    ignore_changes = [static_route]
+  }
+}
+
+resource "upcloud_gateway" "nat" {
+  name     = "nat-gw-fi-hel1"
+  zone     = var.zone
+  features = ["nat"]
+  plan     = "essentials"
+
+  router {
+    id = upcloud_router.sdn.id
+  }
 }
 

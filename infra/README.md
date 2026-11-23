@@ -8,6 +8,9 @@ Upcloud authentication is using token. Tokens can be created in Upcloud's web UI
 
 Assuming in the inital phase there is zero resources allocated. 
 
+The NAT gateway is attached to the SDN router and uses the `essentials` plan.
+Its service-managed router routes are ignored by Terraform.
+
 ### Terrform structure
 
     .
