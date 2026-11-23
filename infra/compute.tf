@@ -1,0 +1,45 @@
+resource "upcloud_server" "bastion" {
+  hostname = "bastion-01"
+  title    = "bastion-01"
+  zone     = var.zone
+  plan     = var.compute_plan
+  metadata = true
+
+  template {
+    storage = var.compute_os
+  }
+
+  network_interface {
+    type    = "private"
+    network = upcloud_network.dmz.id
+  }
+
+  login {
+    user            = "root"
+    keys            = var.ssh_public_keys
+    create_password = false
+  }
+}
+
+resource "upcloud_server" "mgmt" {
+  hostname = "mgmt-01"
+  title    = "mgmt-01"
+  zone     = var.zone
+  plan     = var.compute_plan
+  metadata = true
+
+  template {
+    storage = var.compute_os
+  }
+
+  network_interface {
+    type    = "private"
+    network = upcloud_network.mgmt.id
+  }
+
+  login {
+    user            = "root"
+    keys            = var.ssh_public_keys
+    create_password = false
+  }
+}

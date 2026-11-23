@@ -13,6 +13,8 @@ Its service-managed router routes are ignored by Terraform.
 
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
 access. This file is ignored by Git; do not put private keys in Terraform.
+Both servers have private interfaces only: `bastion-01` on DMZ and `mgmt-01`
+on MGMT. SSH access requires a network path to those private networks.
 
 ### Terrform structure
 
