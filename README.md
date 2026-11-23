@@ -1,6 +1,6 @@
 # VPC_domination
 Mini project for Tero Karvinen.
-Done by: Jussi Sahlberg  ja Klaudija Majamäki
+Contributors: Jussi Sahlberg  ja Klaudija Majamäki
 
 ## Infra
 
@@ -11,3 +11,6 @@ For setup instructions and further details about the infrastructure, see the [in
 
 
 ## Ansible
+
+
+## 
