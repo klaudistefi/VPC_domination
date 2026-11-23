@@ -25,6 +25,49 @@ the private firewall on each additional DB server. UpCloud applies private
 firewall settings after server startup, so the policy is not guaranteed from
 first boot. The ruleset does not filter other resources on DB net.
 
+### SSH jump host
+
+Use the public load balancer to reach `bastion-01`, then use it as an SSH jump
+host to connect to private servers. After applying Terraform, get the load
+balancer hostname from the `infra` directory:
+
+```sh
+terraform output -raw bastion_ssh_hostname
+```
+
+Find each server's private IP with `upctl server list --show-ip-addresses` or
+the UpCloud control panel. Add the following to `~/.ssh/config`, replacing the
+placeholders and key path with your own values:
+
+```sshconfig
+Host upcloud-bastion
+    HostName <load-balancer-hostname>
+    User root
+    IdentityFile ~/.ssh/upcloud_ed25519
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    # UseKeychain yes  # Optional on macOS
+
+Host mgmt-01
+    HostName <mgmt-private-ip>
+    User root
+    IdentityFile ~/.ssh/upcloud_ed25519
+    IdentitiesOnly yes
+    ProxyJump upcloud-bastion
+
+# Pattern for additional internal VMs:
+# Host app-01
+#     HostName <app-private-ip>
+#     User <your-user>
+#     IdentityFile ~/.ssh/upcloud_ed25519
+#     IdentitiesOnly yes
+#     ProxyJump upcloud-bastion
+```
+
+Then connect with `ssh mgmt-01`. The private key must match a public key
+authorized on both servers. The bastion also needs a network route to the
+target, and the target's firewall must allow SSH from the DMZ network.
+
 ### Terrform structure
 
     .
