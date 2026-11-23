@@ -19,6 +19,9 @@ exposes bastion SSH on public TCP port 22; its hostname is available as the
 `bastion_ssh_hostname` output.
 The load balancer proxies connections, so the bastion sees the load balancer's
 private address rather than the client's address.
+The same load balancer forwards public TCP ports 80 and 443 to the corresponding
+ports on `proxy-01`. HTTPS uses TLS passthrough: the proxy must serve TLS and
+provide its own certificate. Configure the proxy service separately.
 
 The `db-servers` SDN firewall ruleset is attached to `db-01`, with default
 incoming traffic dropped and outgoing traffic accepted. Attach it and enable
