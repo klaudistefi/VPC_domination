@@ -1,5 +1,6 @@
 # VPC_domination
 Mini project for Tero Karvinen.
+Done by: Jussi Sahlberg  ja Klaudija Majamäki
 
 ## Infra
 
