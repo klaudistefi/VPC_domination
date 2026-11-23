@@ -35,9 +35,10 @@ balancer hostname from the `infra` directory:
 terraform output -raw bastion_ssh_hostname
 ```
 
-Find each server's private IP with `upctl server list --show-ip-addresses` or
-the UpCloud control panel. Add the following to `~/.ssh/config`, replacing the
-placeholders and key path with your own values:
+Find the servers' private IPs with `terraform output compute_private_ips`.
+Alternatively, use `upctl server list --show-ip-addresses` or the UpCloud
+control panel. Add the following to `~/.ssh/config`, replacing the placeholders
+and key path with your own values:
 
 ```sshconfig
 Host upcloud-bastion
