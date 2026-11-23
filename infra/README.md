@@ -14,7 +14,10 @@ Its service-managed router routes are ignored by Terraform.
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
 access. This file is ignored by Git; do not put private keys in Terraform.
 Both servers have private interfaces only: `bastion-01` on DMZ and `mgmt-01`
-on MGMT. SSH access requires a network path to those private networks.
+on MGMT. The `fi-hel1-lb1` load balancer exposes bastion SSH on public TCP port
+22; its public hostname is available as the `bastion_ssh_hostname` output.
+The load balancer proxies connections, so the bastion sees the load balancer's
+private address rather than the client's address.
 
 ### Terrform structure
 
