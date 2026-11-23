@@ -52,3 +52,8 @@ resource "upcloud_firewall_ruleset" "db" {
     },
   ]
 }
+
+resource "upcloud_server_private_firewall_ruleset" "db" {
+  server_id  = upcloud_server.db.id
+  ruleset_id = upcloud_firewall_ruleset.db.id
+}
