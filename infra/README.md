@@ -19,6 +19,12 @@ on MGMT. The `fi-hel1-lb1` load balancer exposes bastion SSH on public TCP port
 The load balancer proxies connections, so the bastion sees the load balancer's
 private address rather than the client's address.
 
+The `db-servers` SDN firewall ruleset is not attached yet. For each future DB
+server, enable its private firewall, set the default incoming action to `drop`
+and outgoing action to `accept`, and attach the ruleset. UpCloud applies private
+firewall settings after server startup, so the policy is not guaranteed from
+first boot. The ruleset does not filter other resources on DB net.
+
 ### Terrform structure
 
     .
