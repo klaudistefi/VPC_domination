@@ -1,1 +1,33 @@
-Here goes Terraform related material
+# Infra
+
+We are using Terraform as IaC tool. Infra sub-rpoject is responsible create cloud resources, like computes, network and network functions. The rest (OS-lavel and up) is out of scope.
+
+## Upcloud 
+
+Upcloud authentication is using token. Tokens can be created in Upcloud's web UI. Store token to OS environment variable `UPCLOUD_TOKEN`. 
+
+Assuming in the inital phase there is zero resources allocated. 
+
+### Terrform structure
+
+    .
+    ├── README.md
+    ├── compute.tf
+    ├── firewall.tf
+    ├── inventory.tf
+    ├── locals.tf
+    ├── network.tf
+    ├── outputs.tf
+    ├── providers.tf                # Define Upcloud as provider there
+    ├── templates
+    │   ├── hosts.yml.tftpl
+    │   └── ssh.cfg.tftpl
+    ├── terraform.tfvars.example
+    ├── topology_infra.drawio
+    ├── variables.tf
+    └── versions.tf
+
+
+### upctl
+
+Upctl is hancy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from upclit Github page.
