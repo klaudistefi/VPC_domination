@@ -29,7 +29,7 @@ private address rather than the client's address.
     ├── locals.tf
     ├── network.tf
     ├── outputs.tf
-    ├── providers.tf                # Define Upcloud as provider there
+    ├── providers.tf
     ├── templates
     │   ├── hosts.yml.tftpl
     │   └── ssh.cfg.tftpl
@@ -42,3 +42,14 @@ private address rather than the client's address.
 ### upctl
 
 Upctl is hancy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from upclit Github page.
+
+#### Check what is actually configured
+
+```sh
+upctl server list
+upctl load-balancer list
+upctl gateway list
+upctl router list
+upctl network list
+```
+
