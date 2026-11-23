@@ -11,6 +11,9 @@ Assuming in the inital phase there is zero resources allocated.
 The NAT gateway is attached to the SDN router and uses the `essentials` plan.
 Its service-managed router routes are ignored by Terraform.
 
+Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
+access. This file is ignored by Git; do not put private keys in Terraform.
+
 ### Terrform structure
 
     .
