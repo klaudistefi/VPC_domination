@@ -14,4 +14,19 @@ For setup instructions and further details about the infrastructure, see the [in
 ## Ansible
 
 
-## 
+
+
+
+
+
+
+
+
+
+
+## Sources
+
+Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvelimet/ Read: 24.11.2026
+
+
+
