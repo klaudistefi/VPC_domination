@@ -36,7 +36,6 @@ Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvel
 
 
 / will delete later
-
 ### Oma miniprojekti
 
 #### Idempotentti
@@ -53,9 +52,6 @@ Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvel
 - Tallenna pieni kokonaisuutesi toimivana esim. kopioimalla kansio
 - Tee sitten tämän toimivan päälle hienot jutut, seuraavat vaiheet ja kurottelumaalit.
 - Kannattaa aloittaa ajoissa ja tehdä joka päivä
-- Kaikki tai ei mitään jotain
-
-
 
 
 ### Tiedot
