@@ -35,6 +35,88 @@ the bastion and MGMT, SNMP on UDP port 161 from MGMT, and HTTP/HTTPS from DMZ.
 As with DB, this protects the attached server rather than all of App net and
 is not guaranteed from first boot.
 
+### Adding a compute to an existing network
+
+1. Add an `upcloud_server` resource in `compute.tf`. Choose a unique hostname
+   and resource name, a role label, a plan and OS template, and a private
+   interface on an existing network (`dmz`, `mgmt`, `db`, or `app`). Use the
+   network's zone and configure the public SSH keys. Check plan availability,
+   account limits, and costs before deploying.
+
+   For example, to add `app-03` to App net:
+
+   ```hcl
+   resource "upcloud_server" "app3" {
+     hostname = "app-03"
+     title    = "app-03"
+     zone     = var.zone
+     plan     = "PREMIUM-1xCPU-1GB"
+     metadata = true
+     labels = {
+       role = "app"
+     }
+     firewall_private                         = true
+     firewall_private_default_incoming_action = "drop"
+     firewall_private_default_outgoing_action = "accept"
+
+     template {
+       storage = var.compute_os
+     }
+
+     network_interface {
+       type    = "private"
+       network = upcloud_network.app.id
+     }
+
+     login {
+       user            = "root"
+       keys            = var.ssh_public_keys
+       create_password = false
+     }
+   }
+   ```
+
+2. Configure access in `firewall.tf`. A server does not inherit a private
+   firewall ruleset from its network. For an additional app or DB server,
+   enable its private firewall and attach the matching existing ruleset if
+   those rules are appropriate. For the example above:
+
+   ```hcl
+   resource "upcloud_server_private_firewall_ruleset" "app3" {
+     server_id  = upcloud_server.app3.id
+     ruleset_id = upcloud_firewall_ruleset.app.id
+   }
+   ```
+
+   For other roles, review the required inbound and outbound traffic and
+   configure an appropriate firewall. Ensure SSH from the bastion is permitted
+   if it will be used. UpCloud applies private firewall settings after startup.
+   Adding a server does not automatically add it to a load balancer or
+   configure its operating system and services.
+
+3. Add `upcloud_server.app3` (or the corresponding resource for another
+   server) to `local.inventory_servers` in `inventory.tf`. This updates the
+   inventory and private-IP outputs and the generated SSH configuration on
+   apply. Add the new hostname to the personal SSH identity settings shown
+   below. For Ansible, use an existing role label or add a new group in
+   `test_ansible/upcloud.yml`; its inventory only includes started servers
+   on the configured networks. Update the stop/start commands below as needed.
+
+4. From `infra`, format and validate the configuration, review the plan for
+   the intended server, firewall, and generated SSH configuration changes,
+   then apply it:
+
+   ```sh
+   terraform fmt
+   terraform validate
+   terraform plan
+   terraform apply
+   terraform output inventory
+   ```
+
+   After applying, verify the server's firewall, network connectivity, and
+   SSH access. The inventory output reflects Terraform state, not a live audit.
+
 ### Costs and stopping unused servers
 
 The configured servers are billable. The NAT gateway and load
