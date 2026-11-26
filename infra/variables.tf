@@ -7,7 +7,7 @@ variable "zone" {
 variable "compute_plan" {
   description = "Default UpCloud plan for compute instances"
   type        = string
-  default     = "STARTER-1xCPU-1GB"
+  default     = "STARTER-1xCPU-1GB" # UpCloud limitation is 5 starter plan instances per account. If you need more, cheapest option is "PREMIUM-1xCPU-1GB".
 }
 
 variable "compute_os" {
