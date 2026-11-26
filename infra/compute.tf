@@ -130,3 +130,32 @@ resource "upcloud_server" "app" {
     create_password = false
   }
 }
+
+resource "upcloud_server" "app2" {
+  hostname = "app-02"
+  title    = "app-02"
+  zone     = var.zone
+  plan     = "PREMIUM-1xCPU-1GB"
+  metadata = true
+  labels = {
+    role = "app"
+  }
+  firewall_private                         = true
+  firewall_private_default_incoming_action = "drop"
+  firewall_private_default_outgoing_action = "accept"
+
+  template {
+    storage = var.compute_os
+  }
+
+  network_interface {
+    type    = "private"
+    network = upcloud_network.app.id
+  }
+
+  login {
+    user            = "root"
+    keys            = var.ssh_public_keys
+    create_password = false
+  }
+}
