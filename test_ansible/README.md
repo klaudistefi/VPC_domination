@@ -1,6 +1,6 @@
 # Ansible
 
-## Install
+## Install and config
 
 Use virtual environment with Python: `python3 -mvenv .venv` and acticate it: `source .venv/bin/activate`.
 
@@ -24,6 +24,16 @@ Example upcloud.yml:
     - 039ae623-96f7-4032-967b-48c838875fc3
     compose:
     ansible_host: hostname                      # To use hostname instead of ip address for connecting to target
+
+
+You probably want use Upcloud role labels as Ansible groups. Here's an example how to map:
+
+    groups:
+    db: "'role=db' in labels"
+    mgmt: "'role=mgmt' in labels"
+    proxy: "'role=proxy' in labels"
+    bastion: "'role=bastion' in labels"
+    app: "'role=app' in labels"
 
 If you get warnings about tags as reserved name like this:
 
