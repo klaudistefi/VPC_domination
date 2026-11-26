@@ -1,15 +1,21 @@
 ---
 - name: Create manager user Pena
   ansible.builtin.user:
-    name: Pena
+    name: pena
     shell: /bin/bash
     create_home: true
 
-- name: Allow Pena to use sudo without password
+- name: Allow pena to use sudo without password
   ansible.builtin.copy:
-    dest: /etc/sudoers.d/Pena
-    content: "Pena ALL=(ALL) NOPASSWD:ALL\n"
+    dest: /etc/sudoers.d/pena
+    content: "pena ALL=(ALL) NOPASSWD:ALL\n"
     owner: root
     group: root
     mode: '0440'
     validate: 'visudo -cf %s'
+
+- name: Add SSH public key for pena
+  ansible.posix.authorized_key:
+    user: pena
+    state: present
+    key: "{{ lookup('file', role_path + '/files/pena_id_ed25519.pub') }}"
