@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="690" height="200" viewBox="0 0 690 200" role="img" aria-labelledby="title desc">
   <title id="title">VPC_domination</title>
-  <desc id="desc">Hexagon emblem with a crown above a router connected to four subnets, next to the VPC_domination wordmark.</desc>
+  <desc id="desc">Hexagon emblem with a crowned kitten whose collar bell connects to four subnets, next to the VPC_domination wordmark.</desc>
   <defs>
     <linearGradient id="hex" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#2A3B5F"/>
@@ -10,30 +10,66 @@
       <stop offset="0" stop-color="#FFC94A"/>
       <stop offset="1" stop-color="#E8891A"/>
     </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC98A"/>
+      <stop offset="1" stop-color="#F2A35A"/>
+    </linearGradient>
   </defs>
 
   <!-- Emblem -->
   <polygon points="100,22 167.5,61 167.5,139 100,178 32.5,139 32.5,61" fill="url(#hex)" stroke="url(#hex)" stroke-width="14" stroke-linejoin="round"/>
   <polygon points="100,34 157,67 157,133 100,166 43,133 43,67" fill="none" stroke="#3E5A8A" stroke-width="1.5" stroke-linejoin="round"/>
 
-  <path d="M74 80 L70 52 L87 65 L100 45 L113 65 L130 52 L126 80 Z" fill="url(#crown)" stroke="#C26A0A" stroke-width="1.5" stroke-linejoin="round"/>
-  <circle cx="70" cy="51" r="3.5" fill="#FFC94A"/>
-  <circle cx="100" cy="44" r="3.5" fill="#FFC94A"/>
-  <circle cx="130" cy="51" r="3.5" fill="#FFC94A"/>
-  <rect x="74" y="81" width="52" height="5" rx="2" fill="#E8891A"/>
+  <!-- Kitten wearing the crown; its collar bell is the SDN router -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M71 86 L74 55 L94 73 Z" fill="url(#fur)" stroke="#C9772A" stroke-width="1.5"/>
+    <path d="M129 86 L126 55 L106 73 Z" fill="url(#fur)" stroke="#C9772A" stroke-width="1.5"/>
+    <path d="M76 79 L77.5 63 L88 73 Z" fill="#F7A1B5"/>
+    <path d="M124 79 L122.5 63 L112 73 Z" fill="#F7A1B5"/>
+    <ellipse cx="100" cy="96" rx="32" ry="26" fill="url(#fur)" stroke="#C9772A" stroke-width="1.5"/>
+    <path d="M100 71 V79 M93 72 L95 79 M107 72 L105 79" stroke="#D9822F" stroke-width="2.2" fill="none"/>
+    <ellipse cx="100" cy="106" rx="13" ry="9" fill="#FFF1DF"/>
+
+    <circle cx="88" cy="94" r="5.5" fill="#1B2236"/>
+    <circle cx="112" cy="94" r="5.5" fill="#1B2236"/>
+    <circle cx="86.3" cy="92" r="2" fill="#FFFFFF"/>
+    <circle cx="110.3" cy="92" r="2" fill="#FFFFFF"/>
+    <circle cx="89.8" cy="96.2" r="0.9" fill="#FFFFFF"/>
+    <circle cx="113.8" cy="96.2" r="0.9" fill="#FFFFFF"/>
+
+    <ellipse cx="79" cy="104" rx="4.5" ry="2.6" fill="#F58FA8" opacity="0.65"/>
+    <ellipse cx="121" cy="104" rx="4.5" ry="2.6" fill="#F58FA8" opacity="0.65"/>
+    <path d="M97 101.5 H103 L100 105 Z" fill="#E8708C"/>
+    <path d="M100 105 Q97.5 109 94.5 106.5 M100 105 Q102.5 109 105.5 106.5" fill="none" stroke="#5A3A2A" stroke-width="1.4"/>
+
+    <g stroke="#E6ECF5" stroke-width="1.2" opacity="0.9">
+      <path d="M76 101 L60 98"/>
+      <path d="M76 105 L60 107"/>
+      <path d="M124 101 L140 98"/>
+      <path d="M124 105 L140 107"/>
+    </g>
+
+    <path d="M86 70 L84 54 L93 61 L100 49 L107 61 L116 54 L114 70 Z" fill="url(#crown)" stroke="#C26A0A" stroke-width="1.3"/>
+    <circle cx="84" cy="53" r="2.6" fill="#FFC94A"/>
+    <circle cx="100" cy="48" r="2.6" fill="#FFC94A"/>
+    <circle cx="116" cy="53" r="2.6" fill="#FFC94A"/>
+    <circle cx="100" cy="64" r="2.2" fill="#D9302F"/>
+
+    <path d="M77 113 Q100 127 123 113" fill="none" stroke="#D9302F" stroke-width="4.5"/>
+  </g>
 
   <g stroke="#E6ECF5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M100 113 V124"/>
-    <path d="M64 140 V130 H136 V140"/>
-    <path d="M88 140 V130"/>
-    <path d="M112 140 V130"/>
+    <path d="M100 128 V134"/>
+    <path d="M64 141 V134 H136 V141"/>
+    <path d="M88 141 V134"/>
+    <path d="M112 141 V134"/>
   </g>
-  <circle cx="100" cy="106" r="9" fill="#FFFFFF"/>
-  <circle cx="100" cy="106" r="4" fill="#2F6FB3"/>
-  <circle cx="64" cy="146" r="6.5" fill="#F08A2C"/>
-  <circle cx="88" cy="146" r="6.5" fill="#3DB36B"/>
-  <circle cx="112" cy="146" r="6.5" fill="#9B6BDB"/>
-  <circle cx="136" cy="146" r="6.5" fill="#4C8EDB"/>
+  <circle cx="100" cy="123" r="5.5" fill="url(#crown)" stroke="#C26A0A" stroke-width="1.2"/>
+  <path d="M97 124.5 H103" stroke="#8A4B07" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="64" cy="147" r="6.5" fill="#F08A2C"/>
+  <circle cx="88" cy="147" r="6.5" fill="#3DB36B"/>
+  <circle cx="112" cy="147" r="6.5" fill="#9B6BDB"/>
+  <circle cx="136" cy="147" r="6.5" fill="#4C8EDB"/>
 
   <!-- Wordmark -->
   <text x="200" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1" fill="#1F2A44">VPC<tspan fill="#2F6FB3" font-weight="600">_domination</tspan></text>
