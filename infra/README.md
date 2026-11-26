@@ -64,41 +64,26 @@ server names or UUIDs.
 ### SSH jump host
 
 Use the public load balancer to reach `bastion-01`, then use it as an SSH jump
-host to connect to private servers. After applying Terraform, get the load
-balancer hostname from the `infra` directory:
+host to connect to private servers. Running `terraform apply` generates a
+gitignored `infra/ssh_config` file containing the current `HostName` and
+`ProxyJump` entries from Terraform state.
 
-```sh
-terraform output -raw bastion_ssh_hostname
-```
-
-Find the servers' private IPs with `terraform output compute_private_ips`.
-Alternatively, use `upctl server list --show-ip-addresses` or the UpCloud
-control panel. Add the following to `~/.ssh/config`, replacing the placeholders
-and key path with your own values:
+Include it at the top of `~/.ssh/config` above your personal identity settings
+(OpenSSH uses the first matching value for each option):
 
 ```sshconfig
-Host bastion-01
-    HostName <load-balancer-hostname>
+Include ~/src/haaga-helia/VPC_domination/infra/ssh_config
+
+Host bastion-01 proxy-01 mgmt-01 mon-01 db-01 app-01 app-02
     User root
     IdentityFile ~/.ssh/upcloud_ed25519
     IdentitiesOnly yes
     AddKeysToAgent yes
     # UseKeychain yes  # Optional on macOS
-
-Host mgmt-01
-    HostName <mgmt-private-ip>
-    User root
-    IdentityFile ~/.ssh/upcloud_ed25519
-    IdentitiesOnly yes
-    ProxyJump bastion-01
-
-Host app-01
-    HostName <app-private-ip>
-    User root
-    IdentityFile ~/.ssh/upcloud_ed25519
-    IdentitiesOnly yes
-    ProxyJump bastion-01
 ```
+
+Alternatively, inspect the endpoints directly with `terraform output -raw bastion_ssh_hostname`
+and `terraform output compute_private_ips` (or `upctl server list --show-ip-addresses`).
 
 Then connect with `ssh mgmt-01`. The private key must match a public key
 authorized on both servers. The bastion also needs a network route to the
@@ -129,7 +114,9 @@ live infrastructure. It is separate from the dynamic Ansible inventory in
     ├── network.tf
     ├── outputs.tf
     ├── providers.tf
+    ├── ssh_config.tf
     ├── templates
+    │   └── ssh_config.tftpl
     ├── topology_infra.drawio
     ├── variables.tf
 

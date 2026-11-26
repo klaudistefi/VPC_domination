@@ -8,3 +8,4 @@
 *.tfvars
 crash.log
 .terraform.lock.hcl
+ssh_config

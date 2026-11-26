@@ -1,0 +1,12 @@
+# Managed by Terraform. Do not edit manually.
+Host bastion-01
+    HostName ${bastion_hostname}
+
+%{ for name, ip in private_ips ~}
+%{ if name != "bastion-01" ~}
+Host ${name}
+    HostName ${ip}
+    ProxyJump bastion-01
+
+%{ endif ~}
+%{ endfor ~}
