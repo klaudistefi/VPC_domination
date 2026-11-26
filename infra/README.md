@@ -3,6 +3,44 @@
 We are using [OpenTofu](https://opentofu.org/) (the open-source fork of Terraform) as IaC tool. Infra sub-project is responsible create cloud resources, like computes, network and network functions. 
 The rest (OS-lavel and up) is out of scope of this sub-project and will be handled by Ansible sub-project, what is main focus area of this project.
 
+## Topology
+
+![VPC_domination infrastructure topology on UpCloud fi-hel1](../images/topology_infra.png)
+
+All resources run in a single UpCloud zone, `fi-hel1` (Helsinki). Every
+server has a private interface only; nothing is directly reachable from the
+Internet.
+
+| Network | CIDR | Servers | Purpose |
+| --- | --- | --- | --- |
+| DMZ net | `10.0.0.0/24` | `bastion-01`, `proxy-01` | Entry points behind the load balancer |
+| MGMT net | `10.0.1.0/24` | `mgmt-01`, `mon-01` | Management and monitoring |
+| DB net | `10.0.2.0/24` | `db-01` | Databases |
+| App net | `10.0.3.0/24` | `app-01`, `app-02` | Application servers |
+
+- **Inbound:** the `fi-hel1-lb1` load balancer (Essentials plan) is the only
+  public entry point. It forwards TCP 22 to `bastion-01` and TCP 80/443 (TLS
+  passthrough) to `proxy-01`.
+- **Outbound:** all four networks attach to one SDN router. The
+  `nat-gw-fi-hel1` NAT gateway (Essentials plan) gives them Internet egress
+  through a single public IP.
+- **Between tiers:** DB and App servers have private SDN firewalls that drop
+  unmatched inbound traffic (see below).
+- Servers use the `STARTER-1xCPU-1GB` plan, except `mon-01` and `app-02`,
+  which use `PREMIUM-1xCPU-1GB` because of UpCloud's limit of five Starter
+  servers per account.
+
+The diagram source is [`topology_infra_polished.drawio`](./topology_infra_polished.drawio).
+The public IPs in it are a snapshot and can change; use the
+`bastion_ssh_hostname` output to reach the bastion. After editing the
+diagram, regenerate the image with the draw.io desktop CLI from the
+repository root (on macOS the binary is
+`/Applications/draw.io.app/Contents/MacOS/draw.io`):
+
+```sh
+drawio -x -f png -s 2 -o images/topology_infra.png infra/topology_infra_polished.drawio
+```
+
 ## Upcloud 
 
 Upcloud authentication is using token. Tokens can be created in Upcloud's web UI. Store token to OS environment variable `UPCLOUD_TOKEN`. 
@@ -240,6 +278,7 @@ live infrastructure. It is separate from the dynamic Ansible inventory in
     ├── templates
     │   └── ssh_config.tftpl
     ├── topology_infra.drawio
+    ├── topology_infra_polished.drawio
     ├── variables.tf
 
 
