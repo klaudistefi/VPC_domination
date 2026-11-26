@@ -121,3 +121,8 @@ resource "upcloud_server_private_firewall_ruleset" "app" {
   server_id  = upcloud_server.app.id
   ruleset_id = upcloud_firewall_ruleset.app.id
 }
+
+resource "upcloud_server_private_firewall_ruleset" "app2" {
+  server_id  = upcloud_server.app2.id
+  ruleset_id = upcloud_firewall_ruleset.app.id
+}
