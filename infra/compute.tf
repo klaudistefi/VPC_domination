@@ -4,7 +4,9 @@ resource "upcloud_server" "bastion" {
   zone     = var.zone
   plan     = var.compute_plan
   metadata = true
-
+  labels = {
+    role = "bastion"
+  }
   template {
     storage = var.compute_os
   }
@@ -27,7 +29,9 @@ resource "upcloud_server" "proxy" {
   zone     = var.zone
   plan     = var.compute_plan
   metadata = true
-
+  labels = {
+    role = "proxy"
+  }
   template {
     storage = var.compute_os
   }
@@ -50,7 +54,9 @@ resource "upcloud_server" "mgmt" {
   zone     = var.zone
   plan     = var.compute_plan
   metadata = true
-
+  labels = {
+    role = "mgmt"
+  }
   template {
     storage = var.compute_os
   }
@@ -73,6 +79,9 @@ resource "upcloud_server" "db" {
   zone                                     = var.zone
   plan                                     = var.compute_plan
   metadata                                 = true
+  labels = {
+    role = "db"
+  }
   firewall_private                         = true
   firewall_private_default_incoming_action = "drop"
   firewall_private_default_outgoing_action = "accept"
@@ -94,11 +103,14 @@ resource "upcloud_server" "db" {
 }
 
 resource "upcloud_server" "app" {
-  hostname                                 = "app-01"
-  title                                    = "app-01"
-  zone                                     = var.zone
-  plan                                     = var.compute_plan
-  metadata                                 = true
+  hostname = "app-01"
+  title    = "app-01"
+  zone     = var.zone
+  plan     = var.compute_plan
+  metadata = true
+  labels = {
+    role = "app"
+  }
   firewall_private                         = true
   firewall_private_default_incoming_action = "drop"
   firewall_private_default_outgoing_action = "accept"
