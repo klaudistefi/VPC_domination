@@ -22,3 +22,5 @@ groups:
   proxy: "'role=proxy' in labels"
   bastion: "'role=bastion' in labels"
   app: "'role=app' in labels"
+  mon: "'role=mon' in labels"
+  
