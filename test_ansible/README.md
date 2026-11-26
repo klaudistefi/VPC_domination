@@ -25,3 +25,12 @@ Example upcloud.yml:
     compose:
     ansible_host: hostname                      # To use hostname instead of ip address for connecting to target
 
+If you get warnings about tags as reserved name like this:
+
+    [WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+    [DEPRECATION WARNING]: The 'tags' host variable is deprecated. Use 'upcloud_tags' instead and set 'use_deprecated_tags' to false to silence this warning. This feature will be removed from inventory plugin 'servers' in collection 'upcloud.cloud' version v0.13.0.
+    [WARNING]: Found variable using reserved name 'tags'.
+    Origin: <unknown>
+
+
+Add to upcloud.yml: `use_deprecated_tags: false`

@@ -1,4 +1,5 @@
 plugin: upcloud.cloud.servers
+use_deprecated_tags: false
 zones:
   - fi-hel1
 # labels:
