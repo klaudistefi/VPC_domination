@@ -100,11 +100,11 @@ resource "upcloud_server" "mon1" {
 }
 
 resource "upcloud_server" "db" {
-  hostname                                 = "db-01"
-  title                                    = "db-01"
-  zone                                     = var.zone
-  plan                                     = var.compute_plan
-  metadata                                 = true
+  hostname = "db-01"
+  title    = "db-01"
+  zone     = var.zone
+  plan     = var.compute_plan
+  metadata = true
   labels = {
     role = "db"
   }

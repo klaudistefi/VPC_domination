@@ -16,7 +16,7 @@ locals {
 }
 
 output "inventory" {
-  description = "Compute servers grouped by role, as recorded in Terraform state"
+  description = "Compute servers grouped by role, as recorded in OpenTofu state"
   value = {
     for server in local.inventory_servers : server.labels.role => {
       hostname   = server.hostname
