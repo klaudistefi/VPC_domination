@@ -104,6 +104,20 @@ Then connect with `ssh mgmt-01`. The private key must match a public key
 authorized on both servers. The bastion also needs a network route to the
 target, and the target's firewall must allow SSH from the DMZ network.
 
+### Compute inventory
+
+After applying Terraform, inspect the compute inventory grouped by role:
+
+```sh
+terraform output inventory
+terraform output -json inventory
+```
+
+Each entry includes the server's hostname, ID, private IP, and zone. This
+output reflects Terraform's last recorded state, not necessarily the current
+live infrastructure. It is separate from the dynamic Ansible inventory in
+[`test_ansible`](../test_ansible/README.md).
+
 ### Terrform structure
 
     .
