@@ -1,0 +1,17 @@
+plugin: upcloud.cloud.servers
+zones:
+  - fi-hel1
+# labels:
+#   - role=prod
+#   - foo
+states:
+  - started
+connect_with: private_ipv4
+network: 
+  - 030b3ad8-7421-4bf5-aaa5-bb4223b0d26f
+  - 03104194-9b5c-409c-9d76-9801f8dd9c7f
+  - 03385140-9d80-446a-aa6b-61a4a32dfaa1
+  - 039ae623-96f7-4032-967b-48c838875fc3
+# server_group: Group name or UUID
+compose:
+  ansible_host: hostname
