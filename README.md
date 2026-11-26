@@ -1,5 +1,10 @@
 # VPC_domination
-h6 Mini project  for Tero Karvinen.
+h6 Mini project for Tero Karvinen.
+
+![logo](images/logo.svg)
+
+
+Your company servers in the cloud with infrastructure as a code way implemented. Why you should re-invent the wheel again?
 
 Contributors: Jussi Sahlberg & Klaudija Majamäki
 
