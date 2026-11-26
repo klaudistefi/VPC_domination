@@ -1,6 +1,7 @@
 # Infra
 
-We are using Terraform as IaC tool. Infra sub-rpoject is responsible create cloud resources, like computes, network and network functions. The rest (OS-lavel and up) is out of scope.
+We are using Terraform as IaC tool. Infra sub-project is responsible create cloud resources, like computes, network and network functions. 
+The rest (OS-lavel and up) is out of scope of this sub-project and will be handled by Ansible sub-project, what is main focus area of this project.
 
 ## Upcloud 
 
