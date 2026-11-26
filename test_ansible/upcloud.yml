@@ -15,3 +15,9 @@ network:
 # server_group: Group name or UUID
 compose:
   ansible_host: hostname
+groups:
+  db: "'role=db' in labels"
+  mgmt: "'role=mgmt' in labels"
+  proxy: "'role=proxy' in labels"
+  bastion: "'role=bastion' in labels"
+  app: "'role=app' in labels"
