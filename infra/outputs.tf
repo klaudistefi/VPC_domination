@@ -5,8 +5,5 @@ output "bastion_ssh_hostname" {
 
 output "compute_private_ips" {
   description = "Private IP addresses of the compute servers"
-  value = {
-    for server in local.inventory_servers :
-    server.hostname => server.network_interface[0].ip_address
-  }
+  value       = local.compute_private_ips
 }

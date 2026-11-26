@@ -8,6 +8,11 @@ locals {
     upcloud_server.app,
     upcloud_server.app2,
   ]
+
+  compute_private_ips = {
+    for server in local.inventory_servers :
+    server.hostname => server.network_interface[0].ip_address
+  }
 }
 
 output "inventory" {
