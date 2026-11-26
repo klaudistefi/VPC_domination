@@ -1,6 +1,6 @@
 # Infra
 
-We are using Terraform as IaC tool. Infra sub-project is responsible create cloud resources, like computes, network and network functions. 
+We are using [OpenTofu](https://opentofu.org/) (the open-source fork of Terraform) as IaC tool. Infra sub-project is responsible create cloud resources, like computes, network and network functions. 
 The rest (OS-lavel and up) is out of scope of this sub-project and will be handled by Ansible sub-project, what is main focus area of this project.
 
 ## Upcloud 
@@ -10,10 +10,10 @@ Upcloud authentication is using token. Tokens can be created in Upcloud's web UI
 Assuming in the inital phase there is zero resources allocated. 
 
 The NAT gateway is attached to the SDN router and uses the `essentials` plan.
-Its service-managed router routes are ignored by Terraform.
+Its service-managed router routes are ignored by OpenTofu.
 
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
-access. This file is ignored by Git; do not put private keys in Terraform.
+access. This file is ignored by Git; do not put private keys in OpenTofu configuration.
 The servers have private interfaces only: `bastion-01` and `proxy-01` on DMZ,
 `mgmt-01` and `mon-01` on MGMT, `db-01` on DB, and `app-01` and `app-02` on App. The `fi-hel1-lb1` load balancer
 exposes bastion SSH on public TCP port 22; its hostname is available as the
@@ -35,6 +35,44 @@ incoming traffic dropped and outgoing traffic accepted. It permits SSH from
 the bastion and MGMT, SNMP on UDP port 161 from MGMT, and HTTP/HTTPS from DMZ.
 As with DB, this protects the attached server rather than all of App net and
 is not guaranteed from first boot.
+
+## OpenTofu
+
+Install OpenTofu 1.12 or newer within 1.x (`required_version = "~> 1.12"`),
+for example with `brew install opentofu`, and verify with `tofu version`.
+Run all commands from `infra`. The project was migrated from Terraform; file
+names such as `terraform.tfstate`, `terraform.tfvars`, `.terraform/` and the
+`terraform {}` block are kept because OpenTofu uses the same names. Do not run
+`terraform` against this project any more: Terraform rejects the OpenTofu-only
+`encryption` block and cannot read the encrypted state.
+
+`.terraform.lock.hcl` is committed so everyone uses the same provider versions
+from `registry.opentofu.org`. After changing provider constraints, run
+`tofu init -upgrade` and refresh the hashes for all platforms:
+
+```sh
+tofu providers lock -platform=darwin_arm64 -platform=darwin_amd64 \
+  -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64
+```
+
+### State encryption
+
+State is stored locally in `terraform.tfstate` (gitignored) and is encrypted
+with OpenTofu's client-side encryption (`encryption.tf`: PBKDF2 key provider,
+AES-GCM, `enforced = true` for state and plan files). Every `tofu` command
+that reads state needs the passphrase in `TF_VAR_state_passphrase`, in
+addition to `UPCLOUD_TOKEN`. Keep the passphrase in a password manager or the
+OS keychain and share it only with project maintainers; never commit it.
+
+**If the passphrase is lost, the state cannot be decrypted.** Keep an offline
+backup of the passphrase as well as the state file.
+
+Do not rename the `pbkdf2.main` key provider or `aes_gcm.main` method. To
+rotate the passphrase, add a second key provider and method with the new
+passphrase, make it the `method` of the `state` and `plan` blocks, move the
+old method into a `fallback` block, run `tofu apply`, then remove the
+fallback and the old key provider. To return to unencrypted state, follow
+[Rolling back encryption](https://opentofu.org/docs/language/state/encryption/#rolling-back-encryption).
 
 ### Adding a compute to an existing network
 
@@ -108,15 +146,15 @@ is not guaranteed from first boot.
    then apply it:
 
    ```sh
-   terraform fmt
-   terraform validate
-   terraform plan
-   terraform apply
-   terraform output inventory
+   tofu fmt
+   tofu validate
+   tofu plan
+   tofu apply
+   tofu output inventory
    ```
 
    After applying, verify the server's firewall, network connectivity, and
-   SSH access. The inventory output reflects Terraform state, not a live audit.
+   SSH access. The inventory output reflects OpenTofu state, not a live audit.
 
 ### Costs and stopping unused servers
 
@@ -147,9 +185,9 @@ server names or UUIDs.
 ### SSH jump host
 
 Use the public load balancer to reach `bastion-01`, then use it as an SSH jump
-host to connect to private servers. Running `terraform apply` generates a
+host to connect to private servers. Running `tofu apply` generates a
 gitignored `infra/ssh_config` file containing the current `HostName` and
-`ProxyJump` entries from Terraform state.
+`ProxyJump` entries from OpenTofu state.
 
 Include it at the top of `~/.ssh/config` above your personal identity settings
 (OpenSSH uses the first matching value for each option):
@@ -165,8 +203,8 @@ Host bastion-01 proxy-01 mgmt-01 mon-01 db-01 app-01 app-02
     # UseKeychain yes  # Optional on macOS
 ```
 
-Alternatively, inspect the endpoints directly with `terraform output -raw bastion_ssh_hostname`
-and `terraform output compute_private_ips` (or `upctl server list --show-ip-addresses`).
+Alternatively, inspect the endpoints directly with `tofu output -raw bastion_ssh_hostname`
+and `tofu output compute_private_ips` (or `upctl server list --show-ip-addresses`).
 
 Then connect with `ssh mgmt-01`. The private key must match a public key
 authorized on both servers. The bastion also needs a network route to the
@@ -174,23 +212,24 @@ target, and the target's firewall must allow SSH from the DMZ network.
 
 ### Compute inventory
 
-After applying Terraform, inspect the compute inventory grouped by role:
+After applying with OpenTofu, inspect the compute inventory grouped by role:
 
 ```sh
-terraform output inventory
-terraform output -json inventory
+tofu output inventory
+tofu output -json inventory
 ```
 
 Each entry includes the server's hostname, ID, private IP, and zone. This
-output reflects Terraform's last recorded state, not necessarily the current
+output reflects OpenTofu's last recorded state, not necessarily the current
 live infrastructure. It is separate from the dynamic Ansible inventory in
 [`test_ansible`](../test_ansible/README.md).
 
-### Terrform structure
+### OpenTofu structure
 
     .
     ├── README.md
     ├── compute.tf
+    ├── encryption.tf
     ├── firewall.tf
     ├── inventory.tf
     ├── locals.tf

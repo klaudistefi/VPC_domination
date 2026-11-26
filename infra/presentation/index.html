@@ -452,7 +452,7 @@
     <div class="brand">
       <span class="badge-iac">IaC</span>
       <span class="brand-title">VPC_domination / infra</span>
-      <span class="brand-sub">· UpCloud + Terraform</span>
+      <span class="brand-sub">· UpCloud + OpenTofu</span>
     </div>
 
     <div class="toolbar">
@@ -470,7 +470,7 @@
       <!-- SLIDE 1: Title -->
       <section class="slide active"
         data-title="Title"
-        data-notes="Quick opening slide for a Terraform-aware audience: VPC_domination/infra builds a private-by-default 4-tier cloud foundation on UpCloud (fi-hel1) by Jussi Sahlberg and Klaudija Majamäki.">
+        data-notes="Quick opening slide for a Terraform/OpenTofu-aware audience: VPC_domination/infra builds a private-by-default 4-tier cloud foundation on UpCloud (fi-hel1) by Jussi Sahlberg and Klaudija Majamäki.">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
           <span class="pill">Haaga-Helia · Palvelinten Hallinta · Mini Project</span>
           <span class="mono" style="font-size:12px; color:var(--muted);">upcloud ~&gt; 5.0 · local ~&gt; 2.0 · fi-hel1</span>
@@ -536,6 +536,7 @@
             <div class="mono" style="font-size:12px; padding:8px 12px; border-radius:6px; border:1px solid var(--card-border); background:var(--card);">
               <div><span style="color:var(--muted);">Auth:</span> UPCLOUD_TOKEN</div>
               <div><span style="color:var(--muted);">Keys:</span> terraform.tfvars</div>
+              <div><span style="color:var(--muted);">State:</span> AES-GCM encrypted</div>
             </div>
           </div>
 
@@ -693,7 +694,7 @@
           </div>
 
           <div id="topo-inspector" class="panel" style="padding:8px 14px; font-size:12px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <div><strong style="color:var(--primary);">Tip:</strong> Click any node above to inspect its Terraform resource details.</div>
+            <div><strong style="color:var(--primary);">Tip:</strong> Click any node above to inspect its OpenTofu resource details.</div>
             <span class="mono" style="color:var(--muted);">network.tf · locals.tf</span>
           </div>
 
@@ -836,7 +837,7 @@
       <!-- SLIDE 5: Operations, SSH Sync & Ansible Handoff -->
       <section class="slide"
         data-title="Operations, SSH Sync & Ansible Handoff"
-        data-notes="Wrap up with day-2 operations: Terraform auto-generates gitignored infra/ssh_config via local_file + templates/ssh_config.tftpl so rebuilt VMs stay synced for SSH Include; upctl lifecycle and Starter billing-while-stopped warning; role-grouped inventory output and test_ansible/upcloud.yml dynamic inventory.">
+        data-notes="Wrap up with day-2 operations: OpenTofu auto-generates gitignored infra/ssh_config via local_file + templates/ssh_config.tftpl so rebuilt VMs stay synced for SSH Include; upctl lifecycle and Starter billing-while-stopped warning; role-grouped inventory output and test_ansible/upcloud.yml dynamic inventory.">
         <div class="slide-head">
           <div>
             <div class="eyebrow">04 · Operations &amp; Integration</div>
@@ -858,8 +859,8 @@
 Host bastion-01 proxy-01 ...
   User root
   IdentityFile ~/.ssh/your_key</pre>
-              <pre class="mono">terraform output inventory
-terraform output compute_private_ips</pre>
+              <pre class="mono">tofu output inventory
+tofu output compute_private_ips</pre>
             </div>
             <div style="font-size:12px; color:var(--muted);">
               Inspect cloud state with <span class="mono">upctl server/load-balancer/gateway/router/network list</span>.
@@ -906,7 +907,7 @@ groups:
         </div>
 
         <div class="slide-foot">
-          <span>Demo ready: <span class="mono">cd infra &amp;&amp; terraform plan</span></span>
+          <span>Demo ready: <span class="mono">cd infra &amp;&amp; tofu plan</span></span>
           <span>Questions? · Jussi Sahlberg &amp; Klaudija Majamäki</span>
         </div>
       </section>

@@ -73,5 +73,5 @@
 
   <!-- Wordmark -->
   <text x="200" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1" fill="#1F2A44">VPC<tspan fill="#2F6FB3" font-weight="600">_domination</tspan></text>
-  <text x="203" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="2.5" fill="#6B7787">CLOUD INFRA · TERRAFORM · ANSIBLE</text>
+  <text x="203" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="2.5" fill="#6B7787">CLOUD INFRA · OPENTOFU · ANSIBLE</text>
 </svg>
