@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPC_domination / infra — Presentation</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #7c3aed;
+      --chart-4: #ea580c;
+      --chart-5: #db2777;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --surface: #0f172a;
+        --border: #334155;
+        --card-border: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-fg: #0b1120;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #2dd4bf;
+        --chart-3: #a78bfa;
+        --chart-4: #fb923c;
+        --chart-5: #f472b6;
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface: #0f172a;
+      --border: #334155;
+      --card-border: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-fg: #0b1120;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #a78bfa;
+      --chart-4: #fb923c;
+      --chart-5: #f472b6;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Header & Footer */
+    #deck-header, #deck-footer {
+      flex-shrink: 0;
+      height: 48px;
+      padding: 0 16px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #deck-header { border-bottom: 1px solid var(--border); }
+    #deck-footer { border-top: 1px solid var(--border); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .badge-iac {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .brand-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    /* Stage & Slides */
+    #stage {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      user-select: text;
+    }
+
+    .deck-wrap {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      max-height: 700px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 34px;
+      box-shadow: var(--shadow);
+      animation: fadeSlide 0.16s ease-out;
+    }
+    .slide.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 2px 0 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .slide-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .panel-warn {
+      background: var(--surface);
+      border: 1px solid var(--warning);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3, .grid-5, .grid-12 { grid-template-columns: 1fr; }
+      .slide { padding: 18px 20px; }
+      .brand-sub { display: none; }
+    }
+
+    .stat-val { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .c1 { color: var(--chart-1); }
+    .c2 { color: var(--chart-2); }
+    .c3 { color: var(--chart-3); }
+    .c4 { color: var(--chart-4); }
+    .c5 { color: var(--chart-5); }
+    .ok { color: var(--success); }
+    .warn { color: var(--warning); }
+    .err { color: var(--error); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    th {
+      padding: 8px 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--card-border);
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    ul.clean {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    ul.clean li + li { margin-top: 3px; }
+
+    .topo-node { cursor: pointer; transition: opacity 0.12s ease; }
+    .topo-node:hover { opacity: 0.85; }
+
+    /* Progress bar */
+    .progress-wrap {
+      flex: 1;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.18s ease;
+    }
+    .counter {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Speaker Notes Drawer */
+    #notes-drawer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px 20px;
+      display: none;
+    }
+    #notes-drawer.open { display: block; }
+    .notes-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    /* Overview Modal */
+    #overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      padding: 24px;
+      overflow: auto;
+    }
+    #overview-modal.open { display: block; }
+    .overview-wrap { max-width: 980px; margin: 0 auto; }
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .overview-card {
+      text-align: left;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .overview-card:hover { border-color: var(--primary); }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #deck-header, #deck-footer, #notes-drawer, #overview-modal {
+        display: none !important;
+      }
+      #stage {
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      .deck-wrap { max-height: none !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 92vh;
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        margin-bottom: 16px;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header id="deck-header">
+    <div class="brand">
+      <span class="badge-iac">IaC</span>
+      <span class="brand-title">VPC_domination / infra</span>
+      <span class="brand-sub">· UpCloud + Terraform</span>
+    </div>
+
+    <div class="toolbar">
+      <button id="btn-theme" type="button" class="btn" title="Toggle Light/Dark Theme">Theme</button>
+      <button id="btn-overview" type="button" class="btn" title="Slide Overview (G)">Grid <kbd>G</kbd></button>
+      <button id="btn-notes" type="button" class="btn" title="Toggle Speaker Notes (N)">Notes <kbd>N</kbd></button>
+      <button id="btn-print" type="button" class="btn" title="Print / Save as PDF">Print / PDF</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="stage">
+    <div class="deck-wrap">
+
+      <!-- SLIDE 1: Title -->
+      <section class="slide active"
+        data-title="Title"
+        data-notes="Quick opening slide for a Terraform-aware audience: VPC_domination/infra builds a private-by-default 4-tier cloud foundation on UpCloud (fi-hel1) by Jussi Sahlberg and Klaudija Majamäki.">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span class="pill">Haaga-Helia · Palvelinten Hallinta · Mini Project</span>
+          <span class="mono" style="font-size:12px; color:var(--muted);">upcloud ~&gt; 5.0 · local ~&gt; 2.0 · fi-hel1</span>
+        </div>
+
+        <div style="margin:auto 0; padding:16px 0;">
+          <div class="eyebrow">Infrastructure Sub-Project</div>
+          <h1>VPC_domination <span style="color:var(--muted); font-weight:400;">/ infra</span></h1>
+          <p style="font-size:18px; color:var(--muted); max-width:740px; margin:0 0 22px;">
+            Multi-tier private SDN cloud architecture on <strong style="color:var(--fg);">UpCloud</strong>, provisioned from zero state for downstream <strong style="color:var(--fg);">Ansible</strong> automation.
+          </p>
+
+          <div class="grid-5">
+            <div class="panel">
+              <div class="stat-val mono c1">4</div>
+              <div class="stat-lbl">SDN Subnets (/24)</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c2">7</div>
+              <div class="stat-lbl">Debian 13 VMs</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c3">1</div>
+              <div class="stat-lbl">Essentials LB</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c4">1</div>
+              <div class="stat-lbl">NAT Gateway</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c5">0</div>
+              <div class="stat-lbl">VM Public IPs</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <div>Contributors: <strong style="color:var(--fg);">Jussi Sahlberg</strong> &amp; <strong style="color:var(--fg);">Klaudija Majamäki</strong></div>
+          <div><kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>N</kbd> Notes · <kbd>G</kbd> Grid</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Executive Summary -->
+      <section class="slide"
+        data-title="Executive Summary"
+        data-notes="Give the complete executive picture on one slide: what infra/ owns vs. Ansible, the zero-public-IP security model, UpCloud-specific design trade-offs (Essentials LB/NAT, 5-Starter limit, TLS passthrough), and automated SSH/inventory handoff.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">01 · Executive Summary</div>
+            <h2>What <span class="mono">infra/</span> Delivers &amp; Key Design Decisions</h2>
+          </div>
+          <span class="tag mono">Zero-to-Cloud Foundation</span>
+        </div>
+
+        <div style="margin:auto 0; display:flex; flex-direction:column; gap:12px; padding:8px 0;">
+          <div class="panel" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:260px;">
+              <div class="eyebrow" style="margin-bottom:4px;">Mission &amp; Boundary</div>
+              <div style="font-size:14px;">
+                Provision an isolated, repeatable UpCloud VPC in <span class="mono" style="font-size:12px;">fi-hel1</span> from zero resources—covering networks, routing, load balancing, VMs, and private firewalls—while leaving OS and service configuration to Ansible.
+              </div>
+            </div>
+            <div class="mono" style="font-size:12px; padding:8px 12px; border-radius:6px; border:1px solid var(--card-border); background:var(--card);">
+              <div><span style="color:var(--muted);">Auth:</span> UPCLOUD_TOKEN</div>
+              <div><span style="color:var(--muted);">Keys:</span> terraform.tfvars</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong class="c1">1. Private-by-Default Topology</strong>
+                <span class="mono" style="font-size:12px; color:var(--muted);">network.tf</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                4 segmented <span class="mono" style="color:var(--fg);">/24</span> SDN subnets (<span class="mono">DMZ</span>, <span class="mono">MGMT</span>, <span class="mono">DB</span>, <span class="mono">App</span>) connected via <span class="mono">SDN Router</span> and <span class="mono">nat-gw-fi-hel1</span>. Zero VMs hold public IPs.
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong class="c3">2. Single Ingress Edge</strong>
+                <span class="mono" style="font-size:12px; color:var(--muted);">fi-hel1-lb1</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                One complimentary <span class="mono" style="color:var(--fg);">essentials</span> LB exposes TCP <span class="mono">22</span> (to <span class="mono">bastion-01</span>) and <span class="mono">80/443</span> (to <span class="mono">proxy-01</span>) with TLS passthrough and TCP health checks.
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong class="c2">3. Pragmatic Fleet &amp; Security</strong>
+                <span class="mono" style="font-size:12px; color:var(--muted);">compute.tf · firewall.tf</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                7 Debian 13 VMs (5 Starter + 2 Premium around UpCloud's 5-Starter account cap). Default-drop private firewalls enforce tier isolation on <span class="mono">db-01</span>, <span class="mono">app-01</span>, and <span class="mono">app-02</span>.
+              </div>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <strong class="c4">4. Auto-Synced Ops &amp; Inventory</strong>
+                <span class="mono" style="font-size:12px; color:var(--muted);">inventory.tf · ssh_config.tf</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                Every <span class="mono">apply</span> outputs role-grouped <span class="mono">inventory</span> and regenerates gitignored <span class="mono">infra/ssh_config</span> for OpenSSH <span class="mono">Include</span>. Docs cover <span class="mono">upctl</span> &amp; Starter billing.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Files: <span class="mono">providers.tf</span>, <span class="mono">variables.tf</span>, <span class="mono">locals.tf</span>, <span class="mono">network.tf</span>, <span class="mono">compute.tf</span>, <span class="mono">firewall.tf</span>, <span class="mono">inventory.tf</span>, <span class="mono">ssh_config.tf</span>, <span class="mono">outputs.tf</span></span>
+          <span>Handoff to <span class="mono">test_ansible/</span></span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Network & Ingress -->
+      <section class="slide"
+        data-title="Network & Ingress"
+        data-notes="Walk through the interactive topology (matching topology_infra.drawio) alongside the two key network behaviors: (1) SDN Router ignores static_route drift managed by UpCloud NAT, and (2) fi-hel1-lb1 runs TCP mode — meaning TLS passthrough on 443 and LB-proxied client IPs on port 22.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">02 · Network &amp; Ingress</div>
+            <h2>SDN Topology, NAT Egress &amp; <span class="mono">fi-hel1-lb1</span></h2>
+          </div>
+          <span class="tag">Click diagram nodes to inspect</span>
+        </div>
+
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:8px 0;">
+          <div class="panel" style="padding:8px; overflow-x:auto;">
+            <svg viewBox="0 0 920 326" style="width:100%; height:auto; max-height:310px; display:block;" role="img" aria-label="VPC_domination Infrastructure Topology">
+              <rect x="12" y="40" width="896" height="278" rx="10" fill="none" stroke="var(--border)" stroke-dasharray="6 4" stroke-width="1.5"/>
+              <text x="26" y="59" fill="var(--muted)" font-size="11" font-weight="700" class="mono">ZONE: fi-hel1</text>
+
+              <g class="topo-node" data-node="internet">
+                <rect x="295" y="4" width="140" height="28" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="365" y="22" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">Internet (IPv4)</text>
+              </g>
+
+              <line x1="330" y1="32" x2="170" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="400" y1="32" x2="525" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <g class="topo-node" data-node="lb">
+                <rect x="82" y="70" width="176" height="44" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+                <text x="170" y="90" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700" class="mono">fi-hel1-lb1</text>
+                <text x="170" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">Essentials LB · TCP 22, 80, 443</text>
+              </g>
+
+              <g class="topo-node" data-node="nat">
+                <rect x="437" y="70" width="176" height="44" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
+                <text x="525" y="90" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700" class="mono">nat-gw-fi-hel1</text>
+                <text x="525" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">Essentials NAT · Outbound Egress</text>
+              </g>
+
+              <line x1="525" y1="114" x2="525" y2="140" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <g class="topo-node" data-node="router">
+                <rect x="445" y="140" width="160" height="36" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+                <text x="525" y="162" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">SDN Router</text>
+              </g>
+
+              <line x1="150" y1="190" x2="800" y2="190" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="525" y1="176" x2="525" y2="190" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="150" y1="190" x2="150" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="365" y1="190" x2="365" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="585" y1="190" x2="585" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="800" y1="190" x2="800" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <line x1="125" y1="114" x2="90" y2="236" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="72" y="166" fill="var(--chart-3)" font-size="10" font-weight="600" class="mono">TCP 22</text>
+              <line x1="185" y1="114" x2="195" y2="236" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="195" y="166" fill="var(--chart-3)" font-size="10" font-weight="600" class="mono">TCP 80, 443</text>
+
+              <!-- DMZ -->
+              <g class="topo-node" data-node="dmz">
+                <rect x="30" y="206" width="220" height="100" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.5"/>
+                <text x="140" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">DMZ net · <tspan class="mono">10.0.0.0/24</tspan></text>
+                <rect x="44" y="236" width="90" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="89" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">bastion-01</text>
+                <text x="89" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · SSH Jump</text>
+                <rect x="146" y="236" width="90" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="191" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">proxy-01</text>
+                <text x="191" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · TLS Pass</text>
+              </g>
+
+              <!-- MGMT -->
+              <g class="topo-node" data-node="mgmt">
+                <rect x="265" y="206" width="205" height="100" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5"/>
+                <text x="367" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">MGMT net · <tspan class="mono">10.0.1.0/24</tspan></text>
+                <rect x="278" y="236" width="84" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="320" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">mgmt-01</text>
+                <text x="320" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · Control</text>
+                <rect x="373" y="236" width="84" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="415" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">mon-01</text>
+                <text x="415" y="278" text-anchor="middle" fill="var(--chart-5)" font-size="9">Premium · Monitor</text>
+              </g>
+
+              <!-- DB -->
+              <g class="topo-node" data-node="db">
+                <rect x="485" y="206" width="185" height="100" rx="8" fill="var(--card)" stroke="var(--chart-5)" stroke-width="1.5"/>
+                <text x="577" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">DB net · <tspan class="mono">10.0.2.0/24</tspan></text>
+                <rect x="520" y="236" width="115" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="577" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">db-01</text>
+                <text x="577" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · FW: db-servers</text>
+              </g>
+
+              <!-- App -->
+              <g class="topo-node" data-node="app">
+                <rect x="685" y="206" width="210" height="100" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.5"/>
+                <text x="790" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">App net · <tspan class="mono">10.0.3.0/24</tspan></text>
+                <rect x="698" y="236" width="88" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="742" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">app-01</text>
+                <text x="742" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · FW: app</text>
+                <rect x="795" y="236" width="88" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="839" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">app-02</text>
+                <text x="839" y="278" text-anchor="middle" fill="var(--chart-5)" font-size="9">Premium · FW: app</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="topo-inspector" class="panel" style="padding:8px 14px; font-size:12px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div><strong style="color:var(--primary);">Tip:</strong> Click any node above to inspect its Terraform resource details.</div>
+            <span class="mono" style="color:var(--muted);">network.tf · locals.tf</span>
+          </div>
+
+          <div class="grid-3" style="font-size:12px;">
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="c1">DHCP &amp; Routing:</strong> All 4 subnets enable DHCP + default route with UpCloud DNS (<span class="mono">94.237.40.9</span>, <span class="mono">94.237.127.9</span>). <span class="mono">SDN Router</span> sets <span class="mono">ignore_changes = [static_route]</span>.
+            </div>
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="c3">TLS Passthrough:</strong> <span class="mono">fi-hel1-lb1</span> runs <span class="mono">tcp</span> mode on 80 &amp; 443 (<span class="mono">for_each = local.proxy_ports</span>), so <span class="mono">proxy-01</span> owns TLS certs &amp; termination.
+            </div>
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="warn">LB Source IP Note:</strong> Because <span class="mono">fi-hel1-lb1</span> proxies TCP 22, <span class="mono">bastion-01</span> sees the LB's private DMZ IP rather than the client's IP.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Compute & Security -->
+      <section class="slide"
+        data-title="Compute Fleet & Private Firewalls"
+        data-notes="Combine compute and firewall architecture cleanly: 7 Debian 13 private-only servers (5 Starter + 2 Premium due to UpCloud's 5-Starter account limit), plus db-servers (db-01) and app-servers (app-01, app-02). Emphasize the two UpCloud private firewall caveats.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">03 · Compute &amp; Security</div>
+            <h2>Compute Fleet, Plan Cap &amp; Private SDN Firewalls</h2>
+          </div>
+          <span class="tag mono">compute.tf · firewall.tf</span>
+        </div>
+
+        <div class="grid-12" style="margin:auto 0; padding:8px 0; align-items:start;">
+          <!-- Left: Fleet Table -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="border:1px solid var(--card-border); border-radius:8px; overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Host</th>
+                    <th>Subnet</th>
+                    <th>Label</th>
+                    <th>Plan</th>
+                    <th>Firewall</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">bastion-01</td>
+                    <td>DMZ</td>
+                    <td class="mono">role=bastion</td>
+                    <td class="mono">STARTER-1xCPU-1GB</td>
+                    <td style="color:var(--muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">proxy-01</td>
+                    <td>DMZ</td>
+                    <td class="mono">role=proxy</td>
+                    <td class="mono">STARTER-1xCPU-1GB</td>
+                    <td style="color:var(--muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">mgmt-01</td>
+                    <td>MGMT</td>
+                    <td class="mono">role=mgmt</td>
+                    <td class="mono">STARTER-1xCPU-1GB</td>
+                    <td style="color:var(--muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">mon-01</td>
+                    <td>MGMT</td>
+                    <td class="mono">role=mon</td>
+                    <td class="mono c5" style="font-weight:600;">PREMIUM-1xCPU-1GB</td>
+                    <td style="color:var(--muted);">—</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">db-01</td>
+                    <td>DB</td>
+                    <td class="mono">role=db</td>
+                    <td class="mono">STARTER-1xCPU-1GB</td>
+                    <td class="ok" style="font-weight:600;">db-servers</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">app-01</td>
+                    <td>App</td>
+                    <td class="mono">role=app</td>
+                    <td class="mono">STARTER-1xCPU-1GB</td>
+                    <td class="ok" style="font-weight:600;">app-servers</td>
+                  </tr>
+                  <tr>
+                    <td class="mono" style="font-weight:600;">app-02</td>
+                    <td>App</td>
+                    <td class="mono">role=app</td>
+                    <td class="mono c5" style="font-weight:600;">PREMIUM-1xCPU-1GB</td>
+                    <td class="ok" style="font-weight:600;">app-servers</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel" style="font-size:12px; color:var(--muted); padding:11px 12px;">
+              <strong style="color:var(--fg);">Debian 13 + Hardened Defaults:</strong> Private NICs only, <span class="mono">create_password = false</span>, SSH key-only <span class="mono">root</span>. UpCloud caps <span class="mono">STARTER</span> plans at <strong style="color:var(--fg);">5 per account</strong>, so <span class="mono">mon-01</span> &amp; <span class="mono">app-02</span> use <span class="mono">PREMIUM-1xCPU-1GB</span>.
+            </div>
+          </div>
+
+          <!-- Right: Firewalls & Caveats -->
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:12px;">
+            <div class="panel" style="padding:11px 13px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong class="mono" style="font-size:13px;">db-servers</strong>
+                <span class="mono" style="color:var(--muted);">db-01</span>
+              </div>
+              <div style="color:var(--muted); margin-bottom:6px;">Default: <span class="mono err">in: drop</span> · <span class="mono ok">out: accept</span></div>
+              <ul class="clean mono">
+                <li>• 22/tcp   ← DMZ, MGMT</li>
+                <li>• 5432/tcp ← App (PostgreSQL)</li>
+                <li>• 3306/tcp ← App (MySQL)</li>
+                <li>• all/out  → IPv4</li>
+              </ul>
+            </div>
+
+            <div class="panel" style="padding:11px 13px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <strong class="mono" style="font-size:13px;">app-servers</strong>
+                <span class="mono" style="color:var(--muted);">app-01, app-02</span>
+              </div>
+              <div style="color:var(--muted); margin-bottom:6px;">Default: <span class="mono err">in: drop</span> · <span class="mono ok">out: accept</span></div>
+              <ul class="clean mono">
+                <li>• 22/tcp     ← bastion-01/32, MGMT</li>
+                <li>• 161/udp    ← MGMT (SNMP)</li>
+                <li>• 80,443/tcp ← DMZ (proxy-01)</li>
+              </ul>
+            </div>
+
+            <div class="panel-warn" style="padding:10px 13px;">
+              <div class="warn" style="font-weight:700; margin-bottom:4px;">UpCloud Firewall Caveats</div>
+              <div style="color:var(--muted);">1. Rules apply <em>after</em> boot (not guaranteed from first boot).</div>
+              <div style="color:var(--muted); margin-top:2px;">2. Rulesets protect attached VMs, not subnets—each VM needs explicit attachment.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Operations, SSH Sync & Ansible Handoff -->
+      <section class="slide"
+        data-title="Operations, SSH Sync & Ansible Handoff"
+        data-notes="Wrap up with day-2 operations: Terraform auto-generates gitignored infra/ssh_config via local_file + templates/ssh_config.tftpl so rebuilt VMs stay synced for SSH Include; upctl lifecycle and Starter billing-while-stopped warning; role-grouped inventory output and test_ansible/upcloud.yml dynamic inventory.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">04 · Operations &amp; Integration</div>
+            <h2>Auto-Synced SSH, Lifecycle &amp; Ansible Handoff</h2>
+          </div>
+          <span class="tag mono">ssh_config.tf · inventory.tf · upcloud.yml</span>
+        </div>
+
+        <div class="grid-3" style="margin:auto 0; padding:8px 0; align-items:stretch;">
+          <!-- Column 1: Auto-synced SSH -->
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="eyebrow c1">1. Auto-Synced SSH Config</div>
+              <div style="font-size:12px; color:var(--muted);">
+                <span class="mono" style="color:var(--fg);">ssh_config.tf</span> writes gitignored <span class="mono" style="color:var(--fg);">infra/ssh_config</span> on every <span class="mono">apply</span>; place <span class="mono">Include</span> at the top of <span class="mono">~/.ssh/config</span>:
+              </div>
+              <pre class="mono">Include ~/.../infra/ssh_config
+
+Host bastion-01 proxy-01 ...
+  User root
+  IdentityFile ~/.ssh/your_key</pre>
+              <pre class="mono">terraform output inventory
+terraform output compute_private_ips</pre>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">
+              Inspect cloud state with <span class="mono">upctl server/load-balancer/gateway/router/network list</span>.
+            </div>
+          </div>
+
+          <!-- Column 2: Cost & Lifecycle -->
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="eyebrow warn">2. Lifecycle &amp; Billing</div>
+              <pre class="mono">upctl server stop --wait \
+  bastion-01 proxy-01 mgmt-01 \
+  db-01 app-01 app-02 mon-01</pre>
+              <ul class="clean" style="font-size:12px; color:var(--muted);">
+                <li>• <strong style="color:var(--fg);">Essentials:</strong> NAT GW &amp; LB are complimentary within UpCloud limits.</li>
+                <li style="margin-top:6px;">• <strong style="color:var(--fg);">Starter Billing:</strong> Stopping idle servers halts workloads &amp; bastion SSH, <strong style="color:var(--fg);">but Starter plans continue to be billed while stopped</strong>.</li>
+              </ul>
+            </div>
+            <div style="font-size:12px; color:var(--muted); border-top:1px solid var(--card-border); padding-top:8px;">
+              Destroy non-persistent lab infra when unneeded to eliminate compute charges.
+            </div>
+          </div>
+
+          <!-- Column 3: Ansible & Next Steps -->
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="eyebrow c3">3. Ansible Bridge &amp; Backlog</div>
+              <pre class="mono">plugin: upcloud.cloud.servers
+connect_with: private_ipv4
+groups:
+  db: "'role=db' in labels"
+  mgmt: "'role=mgmt' in labels"
+  proxy: "'role=proxy' in labels"
+  bastion: "'role=bastion' in labels"
+  app: "'role=app' in labels"</pre>
+              <div style="font-size:12px; color:var(--muted);">
+                <div style="font-weight:700; color:var(--fg); margin-bottom:4px;">Next Improvements:</div>
+                <div>• Add <span class="mono">mon: "'role=mon' in labels"</span> to <span class="mono">upcloud.yml</span></div>
+                <div>• Consider DMZ &amp; MGMT private firewall rulesets</div>
+                <div>• Sync <span class="mono">infra/README.md</span> (<span class="mono">app-02</span> FW &amp; 7-VM stop note)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Demo ready: <span class="mono">cd infra &amp;&amp; terraform plan</span></span>
+          <span>Questions? · Jussi Sahlberg &amp; Klaudija Majamäki</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer">
+    <div class="notes-inner">
+      <div>
+        <strong style="color:var(--primary); text-transform:uppercase; letter-spacing:0.05em; margin-right:8px;">Speaker Notes:</strong>
+        <span id="notes-text" style="color:var(--muted);"></span>
+      </div>
+      <button id="btn-close-notes" type="button" class="btn">Hide</button>
+    </div>
+  </aside>
+
+  <!-- Footer Controls -->
+  <footer id="deck-footer">
+    <button id="btn-prev" type="button" class="btn">← Prev</button>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill" style="width:20%;"></div>
+      </div>
+      <span id="slide-counter" class="counter mono">1 / 5</span>
+    </div>
+    <button id="btn-next" type="button" class="btn">Next →</button>
+  </footer>
+
+  <!-- Slide Overview Modal -->
+  <div id="overview-modal">
+    <div class="overview-wrap">
+      <div class="overview-head">
+        <h3 style="margin:0; font-size:18px;">Slide Overview</h3>
+        <button id="btn-close-overview" type="button" class="btn">Close (Esc)</button>
+      </div>
+      <div id="overview-grid" class="grid-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const counter = document.getElementById('slide-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const notesDrawer = document.getElementById('notes-drawer');
+      const notesText = document.getElementById('notes-text');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const rootEl = document.documentElement;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${total}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesText.textContent = slides[current].dataset.notes || '';
+        if (overviewModal.classList.contains('open')) buildOverview();
+      }
+
+      function toggleNotes() {
+        notesDrawer.classList.toggle('open');
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, i) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'overview-card';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span class="mono">Slide ${i + 1}</span>
+              ${i === current ? '<span style="color:var(--primary); font-weight:700;">Current</span>' : ''}
+            </div>
+            <div style="font-weight:600; font-size:14px;">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+          `;
+          card.addEventListener('click', () => {
+            showSlide(i);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function toggleOverview() {
+        const opening = !overviewModal.classList.contains('open');
+        if (opening) buildOverview();
+        overviewModal.classList.toggle('open');
+      }
+
+      function toggleTheme() {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const currentTheme = rootEl.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+        rootEl.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      document.getElementById('btn-close-notes').addEventListener('click', toggleNotes);
+      document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+      document.getElementById('btn-close-overview').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+          overviewModal.classList.remove('open');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          showSlide(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(current - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          toggleNotes();
+        } else if (e.key.toLowerCase() === 'g') {
+          toggleOverview();
+        }
+      });
+
+      const topoDetails = {
+        internet: '<strong>Internet (IPv4):</strong> Reaches only <span class="mono">fi-hel1-lb1</span> public interface. Outbound VM traffic exits through <span class="mono">nat-gw-fi-hel1</span>.',
+        lb: '<strong>fi-hel1-lb1 (Essentials LB):</strong> Bridges <span class="mono">public</span> &amp; <span class="mono">dmz</span>. TCP 22 → <span class="mono">bastion-01</span>; TCP 80/443 → <span class="mono">proxy-01</span> (TLS passthrough).',
+        nat: '<strong>nat-gw-fi-hel1 (Essentials NAT GW):</strong> Attached to <span class="mono">SDN Router</span> for private VM outbound internet access.',
+        router: '<strong>SDN Router:</strong> Interconnects DMZ, MGMT, DB, and App subnets. Ignores UpCloud-managed <span class="mono">static_route</span> changes.',
+        dmz: '<strong>DMZ net (10.0.0.0/24):</strong> <span class="mono">bastion-01</span> (SSH jump host) and <span class="mono">proxy-01</span> (HTTP/HTTPS reverse proxy).',
+        mgmt: '<strong>MGMT net (10.0.1.0/24):</strong> <span class="mono">mgmt-01</span> (Starter) and <span class="mono">mon-01</span> (Premium). Allowed SSH &amp; SNMP to internal tiers.',
+        db: '<strong>DB net (10.0.2.0/24):</strong> <span class="mono">db-01</span> (Starter) protected by <span class="mono">db-servers</span> firewall (22 from DMZ/MGMT; 5432 &amp; 3306 from App).',
+        app: '<strong>App net (10.0.3.0/24):</strong> <span class="mono">app-01</span> (Starter) &amp; <span class="mono">app-02</span> (Premium), both protected by the <span class="mono">app-servers</span> firewall ruleset.'
+      };
+      const topoInspector = document.getElementById('topo-inspector');
+      document.querySelectorAll('.topo-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const id = node.dataset.node;
+          if (topoDetails[id]) {
+            topoInspector.innerHTML = `<div>${topoDetails[id]}</div><span class="mono" style="color:var(--muted);">network.tf / compute.tf</span>`;
+          }
+        });
+      });
+
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
