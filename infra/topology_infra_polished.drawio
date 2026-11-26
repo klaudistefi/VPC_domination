@@ -1,0 +1,175 @@
+<mxfile host="Electron" version="29.6.6">
+  <diagram name="Single zone" id="vpcdom-topology-polished">
+    <mxGraphModel dx="1212" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;VPC_domination&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 13px;&quot; color=&quot;#5F6B7A&quot;&gt;Infrastructure topology · UpCloud · Terraform-managed&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontColor=#1F2328;spacingLeft=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="480" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" value="" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C9D1DA;" vertex="1" parent="1">
+          <mxGeometry x="850" y="24" width="280" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="&lt;b&gt;Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#1F2328;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="864" y="32" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-l1" value="" style="endArrow=none;html=1;strokeColor=#4A5563;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="866" y="66" as="sourcePoint" />
+            <mxPoint x="906" y="66" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-t1" value="Private network attachment" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#1F2328;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="916" y="56" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-l2" value="" style="endArrow=block;endFill=1;endSize=5;html=1;strokeColor=#D9730D;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="866" y="90" as="sourcePoint" />
+            <mxPoint x="906" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-t2" value="Inbound traffic (load balancer)" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#1F2328;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="916" y="80" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-l3" value="" style="endArrow=block;endFill=1;endSize=5;html=1;strokeColor=#2F6FB3;strokeWidth=1.5;dashed=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="866" y="114" as="sourcePoint" />
+            <mxPoint x="906" y="114" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-t3" value="Outbound traffic (NAT egress)" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#1F2328;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="916" y="104" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Internet -->
+        <mxCell id="internet" value="&lt;b&gt;Internet&lt;/b&gt;" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=13;fontColor=#1F2328;fillColor=#EEF1F5;strokeColor=#8A96A3;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="340" y="90" width="130" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- Zone -->
+        <mxCell id="zone" value="&lt;b&gt;Zone FI-HEL1&lt;/b&gt; &lt;font color=&quot;#5F6B7A&quot;&gt;· Helsinki&lt;/font&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F9FC;strokeColor=#7C8B9E;strokeWidth=1.5;dashed=1;dashPattern=8 4;verticalAlign=top;align=right;spacingTop=6;spacingRight=14;fontSize=13;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="1090" height="550" as="geometry" />
+        </mxCell>
+
+        <!-- Load balancer -->
+        <mxCell id="lb" value="&lt;b&gt;fi-hel1-lb1&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;Load balancer&lt;/font&gt;" style="sketch=0;outlineConnect=0;fontColor=#1F2328;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.network_load_balancer;fontFamily=Helvetica;spacingTop=-2;" vertex="1" parent="1">
+          <mxGeometry x="140" y="262" width="64" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- NAT gateway -->
+        <mxCell id="nat" value="&lt;b&gt;nat-gw-fi-hel1&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;NAT gateway · essentials&lt;/font&gt;" style="sketch=0;outlineConnect=0;fontColor=#1F2328;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;labelPosition=right;verticalLabelPosition=middle;verticalAlign=middle;align=left;spacingLeft=6;html=1;fontSize=11;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.nat_gateway;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="593" y="262" width="64" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- SDN router -->
+        <mxCell id="router" value="&lt;b&gt;SDN Router&lt;/b&gt;" style="image;aspect=fixed;html=1;points=[];align=left;labelPosition=right;verticalLabelPosition=middle;verticalAlign=middle;spacingLeft=6;fontSize=11;fontColor=#1F2328;fontFamily=Helvetica;image=img/lib/azure2/networking/Virtual_Router.svg;" vertex="1" parent="1">
+          <mxGeometry x="597" y="384" width="56" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- Subnets -->
+        <mxCell id="net-dmz" value="&lt;b&gt;DMZ net&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot;&gt;10.0.0.0/24&lt;/font&gt;" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=bottom;spacingBottom=8;fillColor=#FFF4E6;strokeColor=#D9730D;strokeWidth=1.5;fontSize=12;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="70" y="530" width="240" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="net-mgmt" value="&lt;b&gt;MGMT net&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot;&gt;10.0.1.0/24&lt;/font&gt;" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=bottom;spacingBottom=8;fillColor=#EAF6EC;strokeColor=#2E8B57;strokeWidth=1.5;fontSize=12;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="330" y="530" width="240" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="net-db" value="&lt;b&gt;DB net&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot;&gt;10.0.2.0/24&lt;/font&gt;" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=bottom;spacingBottom=8;fillColor=#F3EEFB;strokeColor=#7B4FB8;strokeWidth=1.5;fontSize=12;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="590" y="530" width="240" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="net-app" value="&lt;b&gt;App net&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot;&gt;10.0.3.0/24&lt;/font&gt;" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;verticalAlign=bottom;spacingBottom=8;fillColor=#EAF2FB;strokeColor=#2F6FB3;strokeWidth=1.5;fontSize=12;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="850" y="530" width="240" height="185" as="geometry" />
+        </mxCell>
+
+        <!-- Servers -->
+        <mxCell id="vm-bastion" value="&lt;b&gt;bastion-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;STARTER-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="102.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-proxy" value="&lt;b&gt;proxy-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;STARTER-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="227.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-mgmt" value="&lt;b&gt;mgmt-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;STARTER-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="372.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-mon" value="&lt;b&gt;mon-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;PREMIUM-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="482.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-db" value="&lt;b&gt;db-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;STARTER-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="687.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-app1" value="&lt;b&gt;app-01&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;STARTER-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="892.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="vm-app2" value="&lt;b&gt;app-02&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#5F6B7A&quot; style=&quot;font-size: 10px;&quot;&gt;PREMIUM-1xCPU-1GB&lt;/font&gt;" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;fontSize=11;fontColor=#1F2328;" vertex="1" parent="1">
+          <mxGeometry x="1002.6" y="590" width="44.8" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Internet -> LB (inbound) -->
+        <mxCell id="e-inet-lb" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D9730D;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1" source="internet" target="lb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-inet-lb-label" value="Public IP&lt;br&gt;&lt;b&gt;80.47.226.222&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=10;fontColor=#1F2328;labelBackgroundColor=#FFFFFF;" connectable="0" vertex="1" parent="e-inet-lb">
+          <mxGeometry x="-0.3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- LB -> bastion (TCP 22) -->
+        <mxCell id="e-lb-bastion" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D9730D;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1" source="lb" target="vm-bastion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="125" y="294" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-lb-bastion-label" value="TCP 22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#D9730D;labelBackgroundColor=#F7F9FC;" connectable="0" vertex="1" parent="e-lb-bastion">
+          <mxGeometry x="0.35" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- LB -> proxy (TCP 80, 443) -->
+        <mxCell id="e-lb-proxy" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D9730D;strokeWidth=1.5;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1" source="lb" target="vm-proxy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lb-proxy-label" value="TCP 80, 443" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#D9730D;labelBackgroundColor=#F7F9FC;" connectable="0" vertex="1" parent="e-lb-proxy">
+          <mxGeometry x="0.35" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- NAT -> Internet (egress) -->
+        <mxCell id="e-nat-inet" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2F6FB3;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;endSize=6;" edge="1" parent="1" source="nat" target="internet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-nat-inet-label" value="Public IP&lt;br&gt;&lt;b&gt;87.58.144.154&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=10;fontColor=#1F2328;labelBackgroundColor=#FFFFFF;" connectable="0" vertex="1" parent="e-nat-inet">
+          <mxGeometry x="0.45" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Router <-> NAT -->
+        <mxCell id="e-router-nat" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#4A5563;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="router" target="nat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Router -> subnets -->
+        <mxCell id="e-router-dmz" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.875;entryY=0;entryDx=0;entryDy=0;strokeColor=#4A5563;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="router" target="net-dmz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-router-mgmt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#4A5563;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="router" target="net-mgmt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-router-db" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#4A5563;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="router" target="net-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-router-app" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#4A5563;strokeWidth=1.5;endArrow=none;endFill=0;" edge="1" parent="1" source="router" target="net-app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
