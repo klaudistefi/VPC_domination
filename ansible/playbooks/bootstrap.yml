@@ -1,0 +1,7 @@
+---
+- name: Bootstrap manager user
+  hosts: all
+  become: true
+  
+  roles:
+    - users

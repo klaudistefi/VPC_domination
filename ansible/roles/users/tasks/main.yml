@@ -1,0 +1,15 @@
+---
+- name: Create manager user Pena
+  ansible.builtin.user:
+    name: Pena
+    shell: /bin/bash
+    create_home: true
+
+- name: Allow Pena to use sudo without password
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/Pena
+    content: "Pena ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'
