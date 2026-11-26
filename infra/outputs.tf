@@ -11,5 +11,6 @@ output "compute_private_ips" {
     mgmt-01    = upcloud_server.mgmt.network_interface[0].ip_address
     db-01      = upcloud_server.db.network_interface[0].ip_address
     app-01     = upcloud_server.app.network_interface[0].ip_address
+    app-02     = upcloud_server.app2.network_interface[0].ip_address
   }
 }
