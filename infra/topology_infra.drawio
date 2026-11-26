@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
   <diagram name="Single zone" id="EfxbULD-9fJpVB4XLayT">
-    <mxGraphModel dx="1470" dy="1152" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+    <mxGraphModel dx="1212" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -46,7 +46,7 @@
         <mxCell id="d8uhSa1tj0r9EUtI6-Aw-18" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="db-01" vertex="1">
           <mxGeometry height="44" width="44.8" x="662.6" y="610" as="geometry" />
         </mxCell>
-        <mxCell id="d8uhSa1tj0r9EUtI6-Aw-21" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="mon-01" vertex="1">
+        <mxCell id="d8uhSa1tj0r9EUtI6-Aw-21" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="mon-01&lt;br&gt;(PREMIUM-1xCPU-1GB)" vertex="1">
           <mxGeometry height="44" width="44.8" x="490.00000000000006" y="600" as="geometry" />
         </mxCell>
         <mxCell id="d8uhSa1tj0r9EUtI6-Aw-24" edge="1" parent="1" source="d8uhSa1tj0r9EUtI6-Aw-23" style="edgeStyle=orthogonalEdgeStyle;shape=connector;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=none;endFill=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="d8uhSa1tj0r9EUtI6-Aw-5">
@@ -58,7 +58,7 @@
         <mxCell id="d8uhSa1tj0r9EUtI6-Aw-25" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="app-01" vertex="1">
           <mxGeometry height="44" width="44.8" x="840" y="590" as="geometry" />
         </mxCell>
-        <mxCell id="d8uhSa1tj0r9EUtI6-Aw-26" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="app-02" vertex="1">
+        <mxCell id="d8uhSa1tj0r9EUtI6-Aw-26" parent="1" style="shadow=0;dashed=0;html=1;strokeColor=none;fillColor=#4495D1;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;shape=mxgraph.veeam.2d.virtual_machine;" value="app-02&lt;br&gt;(PREMIUM-1xCPU-1GB)" vertex="1">
           <mxGeometry height="44" width="44.8" x="910" y="610" as="geometry" />
         </mxCell>
         <mxCell id="d8uhSa1tj0r9EUtI6-Aw-39" edge="1" parent="1" source="d8uhSa1tj0r9EUtI6-Aw-27" style="edgeStyle=orthogonalEdgeStyle;shape=connector;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=none;endFill=0;" target="d8uhSa1tj0r9EUtI6-Aw-38">
