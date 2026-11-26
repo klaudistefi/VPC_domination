@@ -73,6 +73,32 @@ resource "upcloud_server" "mgmt" {
   }
 }
 
+resource "upcloud_server" "mon1" {
+  hostname = "mon-01"
+  title    = "mon-01"
+  zone     = var.zone
+  plan     = "PREMIUM-1xCPU-1GB"
+  metadata = true
+  labels = {
+    role = "mon"
+  }
+
+  template {
+    storage = var.compute_os
+  }
+
+  network_interface {
+    type    = "private"
+    network = upcloud_network.mgmt.id
+  }
+
+  login {
+    user            = "root"
+    keys            = var.ssh_public_keys
+    create_password = false
+  }
+}
+
 resource "upcloud_server" "db" {
   hostname                                 = "db-01"
   title                                    = "db-01"
