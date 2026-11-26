@@ -14,7 +14,7 @@ Its service-managed router routes are ignored by Terraform.
 Set `ssh_public_keys` in `terraform.tfvars` to the public keys used for server
 access. This file is ignored by Git; do not put private keys in Terraform.
 The servers have private interfaces only: `bastion-01` and `proxy-01` on DMZ,
-`mgmt-01` on MGMT, `db-01` on DB, and `app-01` on App. The `fi-hel1-lb1` load balancer
+`mgmt-01` and `mon-01` on MGMT, `db-01` on DB, and `app-01` and `app-02` on App. The `fi-hel1-lb1` load balancer
 exposes bastion SSH on public TCP port 22; its hostname is available as the
 `bastion_ssh_hostname` output.
 The load balancer proxies connections, so the bastion sees the load balancer's
@@ -37,14 +37,14 @@ is not guaranteed from first boot.
 
 ### Costs and stopping unused servers
 
-The configured Starter servers are billable. The NAT gateway and load
+The configured servers are billable. The NAT gateway and load
 balancer use the complimentary Essentials plans, subject to UpCloud's
 [limits](https://upcloud.com/docs/getting-started/upcloud-essentials/).
 Storage and other resources or upgrades may also incur charges; check the
 account's billing and current pricing.
 
-Stop servers when they are not needed to avoid running idle workloads. Stopping
-them makes their services unavailable, including SSH access through the
+Stop servers when they are not needed to avoid running idle workloads, as we want to be responsible ICT admins. 
+Stopping them makes their services unavailable, including SSH access through the
 bastion. **Starter servers continue to be billed while stopped**, so stopping
 them does not eliminate their plan charges. See
 [UpCloud's server pricing guidance](https://upcloud.com/global/solutions/starter-plans/).
@@ -52,8 +52,8 @@ them does not eliminate their plan charges. See
 Use the configured server names to stop or start all five servers:
 
 ```sh
-upctl server stop --wait bastion-01 proxy-01 mgmt-01 db-01 app-01
-upctl server start bastion-01 proxy-01 mgmt-01 db-01 app-01
+upctl server stop --wait bastion-01 proxy-01 mgmt-01 db-01 app-01 app-02 mon-01
+upctl server start bastion-01 proxy-01 mgmt-01 db-01 app-01 app-02 mon-01
 upctl server list
 ```
 
@@ -77,7 +77,7 @@ control panel. Add the following to `~/.ssh/config`, replacing the placeholders
 and key path with your own values:
 
 ```sshconfig
-Host upcloud-bastion
+Host bastion-01
     HostName <load-balancer-hostname>
     User root
     IdentityFile ~/.ssh/upcloud_ed25519
@@ -90,14 +90,14 @@ Host mgmt-01
     User root
     IdentityFile ~/.ssh/upcloud_ed25519
     IdentitiesOnly yes
-    ProxyJump upcloud-bastion
+    ProxyJump bastion-01
 
 Host app-01
     HostName <app-private-ip>
     User root
     IdentityFile ~/.ssh/upcloud_ed25519
     IdentitiesOnly yes
-    ProxyJump upcloud-bastion
+    ProxyJump bastion-01
 ```
 
 Then connect with `ssh mgmt-01`. The private key must match a public key
@@ -116,17 +116,13 @@ target, and the target's firewall must allow SSH from the DMZ network.
     ├── outputs.tf
     ├── providers.tf
     ├── templates
-    │   ├── hosts.yml.tftpl
-    │   └── ssh.cfg.tftpl
-    ├── terraform.tfvars.example
     ├── topology_infra.drawio
     ├── variables.tf
-    └── versions.tf
 
 
 ### upctl
 
-Upctl is handy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from upclit Github page.
+Upctl is handy CLI tool to see and manipulate resources in the cloud. Authentication uses `UPCLOUD_TOKEN`. See more details from Upcloud Github page.
 
 #### Check what is actually configured
 
