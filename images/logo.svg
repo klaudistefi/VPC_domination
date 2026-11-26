@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="200" viewBox="0 0 690 200" role="img" aria-labelledby="title desc">
+  <title id="title">VPC_domination</title>
+  <desc id="desc">Hexagon emblem with a crown above a router connected to four subnets, next to the VPC_domination wordmark.</desc>
+  <defs>
+    <linearGradient id="hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A3B5F"/>
+      <stop offset="1" stop-color="#141C2E"/>
+    </linearGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC94A"/>
+      <stop offset="1" stop-color="#E8891A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem -->
+  <polygon points="100,22 167.5,61 167.5,139 100,178 32.5,139 32.5,61" fill="url(#hex)" stroke="url(#hex)" stroke-width="14" stroke-linejoin="round"/>
+  <polygon points="100,34 157,67 157,133 100,166 43,133 43,67" fill="none" stroke="#3E5A8A" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <path d="M74 80 L70 52 L87 65 L100 45 L113 65 L130 52 L126 80 Z" fill="url(#crown)" stroke="#C26A0A" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="70" cy="51" r="3.5" fill="#FFC94A"/>
+  <circle cx="100" cy="44" r="3.5" fill="#FFC94A"/>
+  <circle cx="130" cy="51" r="3.5" fill="#FFC94A"/>
+  <rect x="74" y="81" width="52" height="5" rx="2" fill="#E8891A"/>
+
+  <g stroke="#E6ECF5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 113 V124"/>
+    <path d="M64 140 V130 H136 V140"/>
+    <path d="M88 140 V130"/>
+    <path d="M112 140 V130"/>
+  </g>
+  <circle cx="100" cy="106" r="9" fill="#FFFFFF"/>
+  <circle cx="100" cy="106" r="4" fill="#2F6FB3"/>
+  <circle cx="64" cy="146" r="6.5" fill="#F08A2C"/>
+  <circle cx="88" cy="146" r="6.5" fill="#3DB36B"/>
+  <circle cx="112" cy="146" r="6.5" fill="#9B6BDB"/>
+  <circle cx="136" cy="146" r="6.5" fill="#4C8EDB"/>
+
+  <!-- Wordmark -->
+  <text x="200" y="110" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1" fill="#1F2A44">VPC<tspan fill="#2F6FB3" font-weight="600">_domination</tspan></text>
+  <text x="203" y="146" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="2.5" fill="#6B7787">CLOUD INFRA · TERRAFORM · ANSIBLE</text>
+</svg>
