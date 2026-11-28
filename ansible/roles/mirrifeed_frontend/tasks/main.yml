@@ -1,0 +1,155 @@
+---
+- name: Install Nginx, Certbot, rsync, and NodeSource prerequisites
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - certbot
+      - rsync
+      - git
+      - curl
+      - gnupg
+      - ca-certificates
+      - python3-debian
+    state: present
+    update_cache: true
+
+- name: Ensure keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Download NodeSource GPG key
+  ansible.builtin.get_url:
+    url: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+    dest: /etc/apt/keyrings/nodesource.asc
+    mode: "0644"
+
+- name: Add NodeSource Node.js 22 LTS repository
+  ansible.builtin.deb822_repository:
+    name: nodesource
+    types:
+      - deb
+    uris:
+      - https://deb.nodesource.com/node_22.x
+    suites:
+      - nodistro
+    components:
+      - main
+    signed_by: /etc/apt/keyrings/nodesource.asc
+    state: present
+
+- name: Install Node.js 22 LTS for frontend build
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: true
+
+- name: Create web root and ACME challenge directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+  loop:
+    - "{{ mirrifeed_web_root }}"
+    - "{{ mirrifeed_letsencrypt_webroot }}"
+
+- name: Clone or update mirriFeed repository
+  ansible.builtin.git:
+    repo: "{{ mirrifeed_repo_url }}"
+    dest: "{{ mirrifeed_src_dir }}"
+    version: "{{ mirrifeed_repo_version }}"
+    force: true
+  register: mirrifeed_frontend_git
+
+- name: Check if compiled frontend index exists
+  ansible.builtin.stat:
+    path: "{{ mirrifeed_src_dir }}/frontend/dist/index.html"
+  register: mirrifeed_frontend_dist
+
+- name: Install frontend npm dependencies
+  community.general.npm:
+    path: "{{ mirrifeed_src_dir }}/frontend"
+    ci: true
+  when: mirrifeed_frontend_git.changed or not (mirrifeed_frontend_dist.stat.exists | default(false))
+
+- name: Build frontend SPA
+  ansible.builtin.command:
+    cmd: npm run build
+    chdir: "{{ mirrifeed_src_dir }}/frontend"
+  when: mirrifeed_frontend_git.changed or not (mirrifeed_frontend_dist.stat.exists | default(false))
+
+- name: Sync compiled frontend dist/ to web root
+  ansible.builtin.command:
+    cmd: >
+      rsync -a --delete
+      {{ mirrifeed_src_dir }}/frontend/dist/
+      {{ mirrifeed_web_root }}/
+  when: mirrifeed_frontend_git.changed or not (mirrifeed_frontend_dist.stat.exists | default(false))
+
+- name: Remove default Nginx site if present
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Check if Let's Encrypt certificate already exists
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ mirrifeed_domain }}/fullchain.pem"
+  register: mirrifeed_tls_cert
+
+- name: Render initial Nginx site configuration
+  ansible.builtin.template:
+    src: mirrifeed.conf.j2
+    dest: /etc/nginx/sites-available/mirrifeed.conf
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Enable mirrifeed Nginx site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/mirrifeed.conf
+    dest: /etc/nginx/sites-enabled/mirrifeed.conf
+    state: link
+  notify: Reload nginx
+
+- name: Ensure Nginx is started and enabled
+  ansible.builtin.systemd:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Flush handlers so HTTP ACME challenge location is live
+  ansible.builtin.meta: flush_handlers
+
+- name: Obtain Let's Encrypt certificate via webroot
+  ansible.builtin.command:
+    cmd: >
+      certbot certonly --non-interactive --agree-tos
+      --email {{ mirrifeed_certbot_email }}
+      --webroot -w {{ mirrifeed_letsencrypt_webroot }}
+      -d {{ mirrifeed_domain }}
+  when: not (mirrifeed_tls_cert.stat.exists | default(false))
+
+- name: Re-check Let's Encrypt certificate after issuance
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ mirrifeed_domain }}/fullchain.pem"
+  register: mirrifeed_tls_cert
+  when: not (mirrifeed_tls_cert.stat.exists | default(false))
+
+- name: Render HTTPS Nginx site configuration
+  ansible.builtin.template:
+    src: mirrifeed.conf.j2
+    dest: /etc/nginx/sites-available/mirrifeed.conf
+    mode: "0644"
+  when: mirrifeed_tls_cert.stat.exists | default(false)
+  notify: Reload nginx
+
+- name: Flush handlers so HTTPS Nginx configuration is active
+  ansible.builtin.meta: flush_handlers
+  when: mirrifeed_tls_cert.stat.exists | default(false)
+
+- name: Validate Nginx configuration before reload
+  ansible.builtin.command: nginx -t
+  changed_when: false

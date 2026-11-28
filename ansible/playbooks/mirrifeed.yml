@@ -23,10 +23,10 @@
   roles:
     - mirrifeed_backend
 
-# - name: Configure mirriFeed frontend and reverse proxy host (proxy-01)
-#   hosts: proxy-01
-#   become: true
-#   vars:
-#     mirrifeed_upstream_url: "http://{{ mirrifeed_app_hostname }}:3000"
-#   roles:
-#     - mirrifeed_frontend
+- name: Configure mirriFeed frontend and reverse proxy host (proxy-01)
+  hosts: proxy-01
+  become: true
+  vars:
+    mirrifeed_upstream_url: "http://{{ mirrifeed_app_hostname }}:3000"
+  roles:
+    - mirrifeed_frontend

@@ -1,6 +1,6 @@
 # ansible_user: pena
-ansible_become: true
-ansible_become_method: sudo
+# ansible_become: true
+# ansible_become_method: sudo
 
 mirrifeed_repo_url: "https://github.com/JSahlberg42/mirrifeed.git"
 mirrifeed_repo_version: "main" # Pin to a release tag or commit SHA in production

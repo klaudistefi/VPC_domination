@@ -1,0 +1,5 @@
+mirrifeed_src_dir: "/usr/local/src/mirrifeed"
+mirrifeed_web_root: "/var/www/mirrifeed"
+mirrifeed_letsencrypt_webroot: "/var/www/letsencrypt"
+mirrifeed_upstream_url: "http://{{ mirrifeed_app_private_ip }}:3000"
+mirrifeed_client_max_body_size: "12M"
