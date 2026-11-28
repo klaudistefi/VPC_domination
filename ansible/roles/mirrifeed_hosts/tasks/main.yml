@@ -1,0 +1,8 @@
+---
+- name: Apply internal /etc/hosts entries
+  ansible.builtin.include_tasks: present.yml
+  when: mirrifeed_hosts_state == "present"
+
+- name: Remove internal /etc/hosts entries
+  ansible.builtin.include_tasks: absent.yml
+  when: mirrifeed_hosts_state == "absent"

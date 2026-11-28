@@ -1,0 +1,9 @@
+---
+- name: Ensure internal SDN hostnames resolve via /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE MANAGED INTERNAL HOSTS"
+    block: |
+      {{ mirrifeed_db_ip }}    {{ mirrifeed_db_hostname }} db-01
+      {{ mirrifeed_app_ip }}   {{ mirrifeed_app_hostname }} app-01
+      {{ mirrifeed_proxy_ip }} {{ mirrifeed_proxy_hostname }} proxy-01

@@ -1,0 +1,26 @@
+# ansible_user: pena
+ansible_become: true
+ansible_become_method: sudo
+
+mirrifeed_repo_url: "https://github.com/JSahlberg42/mirrifeed.git"
+mirrifeed_repo_version: "main" # Pin to a release tag or commit SHA in production
+
+mirrifeed_domain: "mirrifeed.apinalauma.fi"
+mirrifeed_certbot_email: "jussi.sahlberg+mirrifeed@gmail.com"
+
+# Private SDN addresses (update with exact OpenTofu SDN IPs)
+mirrifeed_proxy_ip: "10.0.0.5"       # proxy-01
+mirrifeed_app_ip: "10.0.3.2"         # app-01 (single app instance)
+mirrifeed_db_ip: "10.0.2.2"          # db-01
+
+mirrifeed_proxy_hostname: "proxy-01.internal"
+mirrifeed_app_hostname: "app-01.internal"
+mirrifeed_db_hostname: "db-01.internal"
+
+# LB is TCP-only and omits real client IPs; trust proxy-01
+mirrifeed_trust_proxy: "{{ mirrifeed_proxy_ip }}"
+
+mirrifeed_db_name: "mirrifeed"
+mirrifeed_db_user: "mirrifeed"
+mirrifeed_db_password: "{{ vault_mirrifeed_db_password }}"
+mirrifeed_jwt_secret: "{{ vault_mirrifeed_jwt_secret }}"

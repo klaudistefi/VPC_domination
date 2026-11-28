@@ -1,0 +1,6 @@
+---
+- name: Remove internal SDN hostnames from /etc/hosts
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE MANAGED INTERNAL HOSTS"
+    state: absent

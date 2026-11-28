@@ -1,0 +1,32 @@
+---
+- name: Configure internal /etc/hosts entries across mirriFeed hosts
+  hosts: proxy-01:app-01:db-01
+  become: true
+  roles:
+    - mirrifeed_hosts
+
+- name: Configure mirriFeed database host (db-01)
+  hosts: db-01
+  become: true
+  vars:
+    mirrifeed_db_listen_addresses: "localhost,{{ mirrifeed_db_ip }}"
+    mirrifeed_db_app_cidr: "{{ mirrifeed_app_ip }}/32"
+  roles:
+    - mirrifeed_db
+
+# - name: Configure mirriFeed backend application host (app-01)
+#   hosts: app-01
+#   become: true
+#   vars:
+#     mirrifeed_backend_host: "{{ mirrifeed_app_ip }}"
+#     mirrifeed_trust_proxy: "{{ mirrifeed_proxy_ip }}"
+#   roles:
+#     - mirrifeed_backend
+
+# - name: Configure mirriFeed frontend and reverse proxy host (proxy-01)
+#   hosts: proxy-01
+#   become: true
+#   vars:
+#     mirrifeed_upstream_url: "http://{{ mirrifeed_app_hostname }}:3000"
+#   roles:
+#     - mirrifeed_frontend
