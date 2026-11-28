@@ -1,0 +1,12 @@
+---
+- name: Install PostgreSQL packages
+  ansible.builtin.include_tasks: packages.yml
+  tags: [db, packages]
+
+- name: Configure PostgreSQL networking, SSL, and pg_hba
+  ansible.builtin.include_tasks: configure.yml
+  tags: [db, config]
+
+- name: Clone repository and bootstrap mirriFeed database
+  ansible.builtin.include_tasks: bootstrap.yml
+  tags: [db, bootstrap]

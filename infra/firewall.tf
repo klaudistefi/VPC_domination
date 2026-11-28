@@ -114,6 +114,16 @@ resource "upcloud_firewall_ruleset" "app" {
       destination_port_end   = 443
       comment                = "HTTPS from DMZ"
     },
+    {
+      action                 = "accept"
+      direction              = "in"
+      family                 = "IPv4"
+      protocol               = "tcp"
+      source_address_cidr    = upcloud_network.dmz.ip_network[0].address
+      destination_port_start = 3000
+      destination_port_end   = 3000
+      comment                = "TCP 3000 from DMZ"
+    },
   ]
 }
 

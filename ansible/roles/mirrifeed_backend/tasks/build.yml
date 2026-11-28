@@ -1,0 +1,60 @@
+---
+- name: Create application and configuration directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ mirrifeed_app_dir }}", owner: "root", group: "{{ mirrifeed_system_group }}", mode: "0755" }
+    - { path: "{{ mirrifeed_etc_dir }}", owner: "root", group: "{{ mirrifeed_system_group }}", mode: "0750" }
+
+- name: Clone or update mirriFeed repository
+  ansible.builtin.git:
+    repo: "{{ mirrifeed_repo_url }}"
+    dest: "{{ mirrifeed_app_dir }}"
+    version: "{{ mirrifeed_repo_version }}"
+    force: true
+    ssh_opts:
+    - accept_hostkey: true
+  register: mirrifeed_git_clone
+  notify: Restart mirrifeed-backend
+
+- name: Check if node-pg-migrate binary is installed
+  ansible.builtin.stat:
+    path: "{{ mirrifeed_app_dir }}/backend/node_modules/.bin/node-pg-migrate"
+  register: node_pg_migrate_bin
+
+- name: Check if compiled backend entry point exists
+  ansible.builtin.stat:
+    path: "{{ mirrifeed_app_dir }}/backend/dist/server.js"
+  register: backend_dist_entry
+
+- name: Install backend npm dependencies including devDependencies for build
+  community.general.npm:
+    path: "{{ mirrifeed_app_dir }}/backend"
+    ci: true
+  when: mirrifeed_git_clone.changed or not backend_dist_entry.stat.exists
+
+- name: Build backend TypeScript output
+  ansible.builtin.command:
+    cmd: npm run build
+    chdir: "{{ mirrifeed_app_dir }}/backend"
+  when: mirrifeed_git_clone.changed or not backend_dist_entry.stat.exists
+
+- name: Prune devDependencies after build succeeds
+  ansible.builtin.command:
+    cmd: npm prune --omit=dev
+    chdir: "{{ mirrifeed_app_dir }}/backend"
+  when: mirrifeed_git_clone.changed or not backend_dist_entry.stat.exists
+
+- name: Render backend environment configuration
+  ansible.builtin.template:
+    src: backend.env.j2
+    dest: "{{ mirrifeed_etc_dir }}/backend.env"
+    owner: root
+    group: "{{ mirrifeed_system_group }}"
+    mode: "0640"
+  no_log: true
+  notify: Restart mirrifeed-backend

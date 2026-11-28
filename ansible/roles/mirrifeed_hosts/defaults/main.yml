@@ -1,0 +1,5 @@
+---
+mirrifeed_hosts_state: present
+mirrifeed_proxy_hostname: "proxy-01.internal"
+mirrifeed_app_hostname: "app-01.internal"
+mirrifeed_db_hostname: "db-01.internal"

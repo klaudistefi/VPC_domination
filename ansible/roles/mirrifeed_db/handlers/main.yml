@@ -1,0 +1,6 @@
+
+- name: Reload postgresql
+  become: true
+  ansible.builtin.service:
+    name: postgresql
+    state: restarted

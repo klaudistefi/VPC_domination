@@ -1,0 +1,86 @@
+{% set has_tls = (mirrifeed_tls_cert.stat.exists | default(false)) | bool %}
+
+upstream mirrifeed_backend {
+    server {{ mirrifeed_app_ip | default('10.0.3.2') }}:{{ mirrifeed_backend_port | default(3000) }};
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{ mirrifeed_domain }};
+
+    location ^~ /.well-known/acme-challenge/ {
+        default_type "text/plain";
+        root {{ mirrifeed_letsencrypt_webroot }};
+        try_files $uri =404;
+    }
+
+{% if has_tls %}
+    location / {
+        return 301 https://$host$request_uri;
+    }
+{% else %}
+    root {{ mirrifeed_web_root }};
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://mirrifeed_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+{% endif %}
+}
+{% if has_tls %}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name {{ mirrifeed_domain }};
+
+    ssl_certificate /etc/letsencrypt/live/{{ mirrifeed_domain }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ mirrifeed_domain }}/privkey.pem;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:MirriFeedSSL:10m;
+    ssl_session_tickets off;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    root {{ mirrifeed_web_root }};
+    index index.html;
+
+    location ^~ /.well-known/acme-challenge/ {
+        default_type "text/plain";
+        root {{ mirrifeed_letsencrypt_webroot }};
+        try_files $uri =404;
+    }
+
+    location /api/ {
+        proxy_pass http://mirrifeed_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Connection "";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+{% endif %}

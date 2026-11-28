@@ -68,9 +68,10 @@ the private firewall on each additional DB server. UpCloud applies private
 firewall settings after server startup, so the policy is not guaranteed from
 first boot. The ruleset does not filter other resources on DB net.
 
-The `app-servers` SDN firewall ruleset is attached to `app-01`, with unmatched
+The `app-servers` SDN firewall ruleset is attached to `app-01` and `app-02`, with unmatched
 incoming traffic dropped and outgoing traffic accepted. It permits SSH from
-the bastion and MGMT, SNMP on UDP port 161 from MGMT, and HTTP/HTTPS from DMZ.
+the bastion and MGMT, SNMP on UDP port 161 from MGMT, and HTTP/HTTPS and
+TCP port 3000 from DMZ.
 As with DB, this protects the attached server rather than all of App net and
 is not guaranteed from first boot.
 

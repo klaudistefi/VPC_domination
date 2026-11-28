@@ -1,0 +1,32 @@
+---
+- name: Detect installed PostgreSQL major version
+  ansible.builtin.command: pg_lsclusters -h
+  register: pg_clusters_out
+  changed_when: false
+
+- name: Set PostgreSQL config directory fact
+  ansible.builtin.set_fact:
+    pg_version: "{{ pg_clusters_out.stdout.split()[0] }}"
+    pg_conf_dir: "/etc/postgresql/{{ pg_clusters_out.stdout.split()[0] }}/main"
+
+- name: Configure PostgreSQL listen_addresses
+  ansible.builtin.lineinfile:
+    path: "{{ pg_conf_dir }}/postgresql.conf"
+    regexp: "^#?listen_addresses\\s*="
+    line: "listen_addresses = '{{ mirrifeed_db_listen_addresses }}'"
+  notify: Restart postgresql
+
+- name: Ensure SSL is enabled in PostgreSQL
+  ansible.builtin.lineinfile:
+    path: "{{ pg_conf_dir }}/postgresql.conf"
+    regexp: "^#?ssl\\s*="
+    line: "ssl = on"
+  notify: Restart postgresql
+
+- name: Allow SSL connections from app-01 in pg_hba.conf
+  ansible.builtin.blockinfile:
+    path: "{{ pg_conf_dir }}/pg_hba.conf"
+    marker: "# {mark} ANSIBLE MANAGED MIRRIFEED"
+    block: |
+      hostssl {{ mirrifeed_db_name }} {{ mirrifeed_db_user }} {{ mirrifeed_db_app_cidr }} scram-sha-256
+  notify: Reload postgresql

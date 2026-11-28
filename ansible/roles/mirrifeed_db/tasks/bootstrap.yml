@@ -1,0 +1,26 @@
+---
+- name: Clone mirriFeed repository to retrieve SQL bootstrap script
+  ansible.builtin.git:
+    repo: "{{ mirrifeed_repo_url }}"
+    dest: /usr/local/src/mirrifeed
+    version: "{{ mirrifeed_repo_version }}"
+    force: true
+    ssh_opts:
+      - accept_hostkey: true
+
+- name: Check if mirriFeed database role already exists
+  ansible.builtin.command: >
+    psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='{{ mirrifeed_db_user }}'"
+  become_user: postgres
+  register: mirrifeed_role_check
+  changed_when: false
+
+- name: Bootstrap mirriFeed role and database via init.sql
+  ansible.builtin.command:
+    cmd: >
+      psql -v ON_ERROR_STOP=1
+      -v app_password="'{{ mirrifeed_db_password }}'"
+      -f /usr/local/src/mirrifeed/deploy/postgres/init.sql
+  become_user: postgres
+  when: mirrifeed_role_check.stdout | trim != "1"
+  no_log: true
