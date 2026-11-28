@@ -14,14 +14,14 @@
   roles:
     - mirrifeed_db
 
-# - name: Configure mirriFeed backend application host (app-01)
-#   hosts: app-01
-#   become: true
-#   vars:
-#     mirrifeed_backend_host: "{{ mirrifeed_app_ip }}"
-#     mirrifeed_trust_proxy: "{{ mirrifeed_proxy_ip }}"
-#   roles:
-#     - mirrifeed_backend
+- name: Configure mirriFeed backend application host (app-01)
+  hosts: app-01
+  become: true
+  vars:
+    mirrifeed_backend_host: "{{ mirrifeed_app_ip }}"
+    mirrifeed_trust_proxy: "{{ mirrifeed_proxy_ip }}"
+  roles:
+    - mirrifeed_backend
 
 # - name: Configure mirriFeed frontend and reverse proxy host (proxy-01)
 #   hosts: proxy-01

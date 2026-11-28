@@ -1,0 +1,42 @@
+---
+- name: Run PostgreSQL database migrations
+  ansible.builtin.shell: |
+    set -a
+    . {{ mirrifeed_etc_dir }}/backend.env
+    set +a
+    npm run migrate:up
+  args:
+    chdir: "{{ mirrifeed_app_dir }}/backend"
+    executable: /bin/bash
+  register: mirrifeed_migrate_out
+  changed_when: "'Migrations complete' in mirrifeed_migrate_out.stdout or 'Migrating files' in mirrifeed_migrate_out.stdout"
+
+- name: Install systemd service unit for mirrifeed-backend
+  ansible.builtin.copy:
+    src: "{{ mirrifeed_app_dir }}/deploy/systemd/mirrifeed-backend.service"
+    dest: /etc/systemd/system/mirrifeed-backend.service
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart mirrifeed-backend
+
+- name: Flush handlers before health check
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start mirrifeed-backend service
+  ansible.builtin.systemd:
+    name: mirrifeed-backend
+    enabled: true
+    state: started
+
+- name: Verify backend health endpoint responds
+  ansible.builtin.uri:
+    url: "http://{{ mirrifeed_backend_host }}:{{ mirrifeed_backend_port }}/api/health"
+    return_content: true
+  register: health_check
+  retries: 5
+  delay: 2
+  until: health_check.status == 200

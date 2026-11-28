@@ -1,0 +1,12 @@
+---
+- name: Install Node.js 22 LTS and build prerequisites
+  ansible.builtin.include_tasks: runtime.yml
+  tags: [backend, runtime]
+
+- name: Clone repository, build backend, and render environment
+  ansible.builtin.include_tasks: build.yml
+  tags: [backend, build]
+
+- name: Run migrations and manage systemd service
+  ansible.builtin.include_tasks: service.yml
+  tags: [backend, service]

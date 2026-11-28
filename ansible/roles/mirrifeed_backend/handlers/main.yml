@@ -1,0 +1,11 @@
+
+- name: Restart mirrifeed-backend
+  become: true
+  ansible.builtin.service:
+    name: mirrifeed-backend
+    state: restarted
+
+- name: Reload systemd
+  become: true
+  ansible.builtin.command:
+    cmd: systemctl daemon-reload

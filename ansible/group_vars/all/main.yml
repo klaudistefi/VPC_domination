@@ -22,5 +22,22 @@ mirrifeed_trust_proxy: "{{ mirrifeed_proxy_ip }}"
 
 mirrifeed_db_name: "mirrifeed"
 mirrifeed_db_user: "mirrifeed"
+mirrifeed_db_app_cidr: "{{ mirrifeed_app_ip }}/32"
 mirrifeed_db_password: "{{ vault_mirrifeed_db_password }}"
 mirrifeed_jwt_secret: "{{ vault_mirrifeed_jwt_secret }}"
+
+mirrifeed_system_group: "mirrifeed"
+mirrifeed_system_user: "mirrifeed"
+mirrifeed_app_dir: "/opt/mirrifeed"
+mirrifeed_etc_dir: "/etc/mirrifeed"
+
+mirrifeed_backend_port: 3000
+mirrifeed_backend_host: "{{ mirrifeed_app_ip }}"
+
+mirrifeed_node_env: "production"
+mirrifeed_cookie_secure: true
+mirrifeed_upload_dir: "/var/lib/mirrifeed/uploads"
+mirrifeed_max_upload_mb: 10
+mirrifeed_image_max_dimension: 2000
+mirrifeed_db_sslmode: "require"
+
