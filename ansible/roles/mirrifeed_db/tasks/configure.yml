@@ -1,19 +1,38 @@
 ---
+- name: Check whether pg_lsclusters is available
+  ansible.builtin.stat:
+    path: /usr/bin/pg_lsclusters
+  register: pg_lsclusters_file
+  when: ansible_check_mode
+
 - name: Detect installed PostgreSQL major version
   ansible.builtin.command: pg_lsclusters -h
   register: pg_clusters_out
   changed_when: false
+  check_mode: false
+  when: not ansible_check_mode or (pg_lsclusters_file.stat.exists | default(false))
 
 - name: Set PostgreSQL config directory fact
   ansible.builtin.set_fact:
     pg_version: "{{ pg_clusters_out.stdout.split()[0] }}"
     pg_conf_dir: "/etc/postgresql/{{ pg_clusters_out.stdout.split()[0] }}/main"
+  when: not ansible_check_mode or (pg_clusters_out.stdout | default('') | trim | length > 0)
+
+- name: Check whether PostgreSQL configuration files exist
+  ansible.builtin.stat:
+    path: "{{ pg_conf_dir }}/{{ item }}"
+  loop:
+    - postgresql.conf
+    - pg_hba.conf
+  register: pg_config_files
+  when: ansible_check_mode and (pg_clusters_out.stdout | default('') | trim | length > 0)
 
 - name: Configure PostgreSQL listen_addresses
   ansible.builtin.lineinfile:
     path: "{{ pg_conf_dir }}/postgresql.conf"
     regexp: "^#?listen_addresses\\s*="
     line: "listen_addresses = '{{ mirrifeed_db_listen_addresses }}'"
+  when: not ansible_check_mode or (pg_config_files.results[0].stat.exists | default(false))
   notify: Restart postgresql
 
 - name: Ensure SSL is enabled in PostgreSQL
@@ -21,6 +40,7 @@
     path: "{{ pg_conf_dir }}/postgresql.conf"
     regexp: "^#?ssl\\s*="
     line: "ssl = on"
+  when: not ansible_check_mode or (pg_config_files.results[0].stat.exists | default(false))
   notify: Restart postgresql
 
 - name: Allow SSL connections from app-01 in pg_hba.conf
@@ -29,4 +49,5 @@
     marker: "# {mark} ANSIBLE MANAGED MIRRIFEED"
     block: |
       hostssl {{ mirrifeed_db_name }} {{ mirrifeed_db_user }} {{ mirrifeed_db_app_cidr }} scram-sha-256
+  when: not ansible_check_mode or (pg_config_files.results[1].stat.exists | default(false))
   notify: Reload postgresql
