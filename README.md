@@ -31,39 +31,3 @@ For setup instructions and further details about the infrastructure, see the [in
 ## Sources
 
 Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvelimet/ Read: 24.11.2026
-
-
-
-
-
-
-
-
-
-/ will delete later
-### Oma miniprojekti
-
-#### Idempotentti
-
-- Pelkkä skritpi (shell script) ei kelpaa, ei myöskään skripti jaettuna kymmeneen peräkkäiseen cmd.run-tilaan
-
-#### Kannattaa testata lopputulos tyhjällä koneella
-
-- Vapaaehtoista: Jos videoit ruudulta samalla, sinulla on räjähtävien demojen tai tulevien kurssin ulkopuolisten esitysten varalta aina toimiva esitys. Jos laitat videon Youtubeen tai kotisivullesi, sinulla on valmis esitys käytettäväksi myös kurssin jälkeen. Vaikka live-demo on parempi kuin video, parasta on live-demo ja varalla video.
-
-#### Ensin valmista, sitten hienoa.
-
-- Tee ensin pieni, toimiva kokonaisuus, jonka voisit hätätilassa esittää.
-- Tallenna pieni kokonaisuutesi toimivana esim. kopioimalla kansio
-- Tee sitten tämän toimivan päälle hienot jutut, seuraavat vaiheet ja kurottelumaalit.
-- Kannattaa aloittaa ajoissa ja tehdä joka päivä
-
-
-### Tiedot
-- Tavoitteena on, että lukija ymmärtää välittömästi ja yhdellä silmäyksellä projektin tarkoituksen (ruutukaappaus + kuvaus)
-- Projektin tarkoitus, mieluiten yhdellä lyhyellä virkkeellä. Eli mitä tämä tekee / mihin tätä käytetään / mitä hyötyä tästä on / business purpose.
-- Lisenssi. Saat valita, suosittelen GNU General Public License, version 3.
-- Ruutukaappaus lopputuloksesta
-- Oma nimesi ja mahdollinen kotisivun osoite (Saa toki käyttää myös nimimerkkiä)
-- Latauslinkki (Githubissa asennusohje voi toki olla myös 'git clone ...')
-- Käyttöönotto. Miten kuka tahansa sivulle tulija voi ilman muita ohjeita ajaa projektisi.
