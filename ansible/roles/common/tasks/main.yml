@@ -1,0 +1,12 @@
+---
+- name: Install basic utilities
+  ansible.builtin.apt:
+    name:
+      - tree
+      - htop
+      - curl
+      - wget
+      - vim
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
