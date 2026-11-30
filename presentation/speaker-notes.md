@@ -11,17 +11,20 @@ different servers for a real application, rather than configuring each by hand.
 
 ## 2. Different tools, different jobs — 0:50
 
-UpCloud hosts the cloud resources. OpenTofu is the infrastructure side project:
-it defines servers, networks and firewall rules. Our main topic is Ansible,
-which takes over at the operating-system and service layer.
+Read the stack top to bottom: MirriFeed is the application, Ansible configures
+and deploys it, OpenTofu creates the cloud resources, and UpCloud provides the
+servers, networks and load balancer. Our main topic is Ansible, which takes over
+at the operating-system and service layer.
 
-## 3. MirriFeed spans three server roles — 1:00
+## 3. MirriFeed spans three UpCloud networks — 1:00
 
-Walk left to right: the public load balancer forwards to the proxy; Nginx serves
-the frontend and sends application requests to the backend; the backend uses
-PostgreSQL. The application playbook targets one app server, `app-01`, even
-though the infrastructure also defines `app-02`. Servers use private interfaces;
-administrators reach them through a bastion. Open the app if available.
+Traffic enters through the public load balancer (ports 80 and 443) and reaches
+`proxy-01` in the DMZ net, where Nginx serves the frontend. Requests continue to
+`app-01` in the App net (Node.js on port 3000) and then to PostgreSQL on `db-01`
+in the DB net. The teal servers are the ones the playbook manages. `bastion-01`
+(SSH entry point) and the MGMT net are shown for context. The infrastructure
+also defines `app-02`, but the application playbook targets only `app-01`. Open
+the app if available.
 
 ## 4. Find the right machines — 1:00
 
@@ -31,32 +34,32 @@ The real file also specifies networks and uses hostnames for SSH configuration.
 The MirriFeed plays currently select named hosts rather than those role groups.
 This keeps inventory discovery separate from what the plays do.
 
-## 5. One deployment, targeted tasks — 1:15
+## 5. One playbook, four plays, many tasks — 1:15
 
-Read the example: a play selects `db-01`, escalates privileges and applies the
-database role; another targets `app-01`. The actual playbook first configures
-internal host entries, then the database, backend and frontend. Roles collect
-related tasks, templates and handlers. For example, a PostgreSQL configuration
-change notifies a handler instead of unconditionally restarting the service.
-The separate bootstrap playbook creates a management user.
+Read the diagram top down: one playbook, four plays run in order. Play 1 adds
+internal host entries on all three MirriFeed servers; then the database, backend
+and frontend plays each apply one role to their host. Each role is a stack of
+condensed tasks. Roles collect related tasks, templates and handlers; for example,
+a PostgreSQL configuration change notifies a handler instead of unconditionally
+restarting the service. The separate bootstrap playbook creates a management user.
 
-## 6. From configuration to results — 1:25
+## 6. What happens in the demo — 1:25
 
-If credentials and connectivity are ready, show inventory and the syntax check,
-then show a previously captured run or open the application. An actual apply can
-change servers and may take longer than the slot; do not run it just for show.
-`--check` is optional and is not a complete simulation of every command, build
-or first deployment. Point out `ok`, `changed` and `failed` in real output,
-without claiming a result that has not been observed. If the live environment
-is unavailable, use this slide and the repository as the demo.
+Introduce the four steps before running them: inventory graph, syntax check,
+optional `--check` preview, then open the application. An actual apply can change
+servers and may take longer than the slot; do not run it just for show. `--check`
+is not a complete simulation of every command, build or first deployment. Point
+out `ok`, `changed` and `failed` in real output, without claiming a result that
+has not been observed.
 
-## 7. Repeatable management, not manual setup — 1:00
+## 7. Backup: if the live demo fails — 1:00
 
-Summarize: inventory identifies servers, plays target them, and roles organize
-configuration. Ansible modules are designed around desired state, but repeat
-execution is not automatically idempotent: command, build and migration tasks
-need review and testing. Variables and Ansible Vault support configuration and
-secrets. Close by distinguishing Ansible from the OpenTofu infrastructure layer.
+Use this slide only if the live environment is unavailable. In order: open the
+app, play the prepared recording or captured output, then walk through the
+repository (`ansible/upcloud.yml`, `playbooks/mirrifeed.yml`, `roles/`). The
+`PLAY RECAP` on the slide is only the shape of a successful summary, with
+placeholder counts. Explain what the output would show; do not claim a result
+that has not been observed.
 
 ## Rehearsal checklist
 
