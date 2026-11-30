@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ansible_user: pena
 # ansible_become: true
 # ansible_become_method: sudo
@@ -42,9 +41,6 @@ mirrifeed_max_upload_mb: 10
 mirrifeed_image_max_dimension: 2000
 mirrifeed_db_sslmode: "require"
 
-=======
----
-ansible_user: pena
-ansible_become: true
-ansible_become_method: sudo
->>>>>>> 4e837c2 (new try for user)
+# ansible_user: pena
+# ansible_become: true
+# ansible_become_method: sudo
