@@ -1,6 +1,6 @@
 ---
 - name: Bootstrap manager user
-  hosts: all:!app-02
+  hosts: all
   become: true
   vars:
     ansible_user: root
