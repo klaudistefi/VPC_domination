@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VPC_domination / infra — Presentation</title>
+  <title>VPC_domination / Ansible Presentation</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -333,6 +333,7 @@
 
     .topo-node { cursor: pointer; transition: opacity 0.12s ease; }
     .topo-node:hover { opacity: 0.85; }
+    .topo-node:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
     /* Progress bar */
     .progress-wrap {
@@ -369,6 +370,8 @@
       background: var(--card);
       padding: 10px 20px;
       display: none;
+      max-height: 28vh;
+      overflow-y: auto;
     }
     #notes-drawer.open { display: block; }
     .notes-inner {
@@ -378,7 +381,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      font-size: 12px;
+      font-size: 14px;
     }
 
     /* Overview Modal */
@@ -411,6 +414,41 @@
       cursor: pointer;
     }
     .overview-card:hover { border-color: var(--primary); }
+
+    .ansible-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ansible-step {
+      position: relative;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .ansible-step h3 { margin: 0 0 6px; font-size: 15px; }
+    .ansible-step p { margin: 0; color: var(--muted); font-size: 13px; }
+    .ansible-map {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .ansible-map .panel { border-top: 3px solid var(--primary); }
+    .ansible-map .map-title { font-weight: 700; margin-bottom: 5px; }
+    .side-note {
+      border-left: 3px solid var(--border);
+      padding-left: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .ansible-flow, .ansible-map { grid-template-columns: 1fr 1fr; }
+    }
 
     @media print {
       body {
@@ -450,9 +488,9 @@
   <!-- Top Navigation Bar -->
   <header id="deck-header">
     <div class="brand">
-      <span class="badge-iac">IaC</span>
-      <span class="brand-title">VPC_domination / infra</span>
-      <span class="brand-sub">· UpCloud + OpenTofu</span>
+      <span class="badge-iac">Ansible</span>
+      <span class="brand-title">VPC_domination / server management</span>
+      <span class="brand-sub">· UpCloud is the platform</span>
     </div>
 
     <div class="toolbar">
@@ -469,136 +507,119 @@
 
       <!-- SLIDE 1: Title -->
       <section class="slide active"
-        data-title="Title"
-        data-notes="Quick opening slide for a Terraform/OpenTofu-aware audience: VPC_domination/infra builds a private-by-default 4-tier cloud foundation on UpCloud (fi-hel1) by Jussi Sahlberg and Klaudija Majamäki.">
+        aria-label="Slide 1"
+        data-title="Server management with Ansible"
+        data-notes="Open with the project goal: use Ansible to manage a small fleet consistently, from initial access and SSH security to deploying an application. OpenTofu creates the cloud hosts; Ansible is the main focus of this presentation.">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
           <span class="pill">Haaga-Helia · Palvelinten Hallinta · Mini Project</span>
-          <span class="mono" style="font-size:12px; color:var(--muted);">upcloud ~&gt; 5.0 · local ~&gt; 2.0 · fi-hel1</span>
+          <span class="mono" style="font-size:12px; color:var(--muted);">ansible/ · Debian 13 · fi-hel1</span>
         </div>
 
         <div style="margin:auto 0; padding:16px 0;">
-          <div class="eyebrow">Infrastructure Sub-Project</div>
-          <h1>VPC_domination <span style="color:var(--muted); font-weight:400;">/ infra</span></h1>
+          <div class="eyebrow">Server management with Ansible</div>
+          <h1>One inventory.<br />Repeatable server management.</h1>
           <p style="font-size:18px; color:var(--muted); max-width:740px; margin:0 0 22px;">
-            Multi-tier private SDN cloud architecture on <strong style="color:var(--fg);">UpCloud</strong>, provisioned from zero state for downstream <strong style="color:var(--fg);">Ansible</strong> automation.
+            We use <strong style="color:var(--fg);">Ansible</strong> to prepare hosts, enforce secure SSH settings, check for drift, and deploy a real application. OpenTofu provides the cloud foundation; mirriFeed is our deployment workload.
           </p>
 
-          <div class="grid-5">
+          <div class="grid-2">
             <div class="panel">
               <div class="stat-val mono c1">4</div>
-              <div class="stat-lbl">SDN Subnets (/24)</div>
+              <div class="stat-lbl">Playbooks</div>
             </div>
             <div class="panel">
-              <div class="stat-val mono c2">7</div>
-              <div class="stat-lbl">Debian 13 VMs</div>
+              <div class="stat-val mono c2">8</div>
+              <div class="stat-lbl">Reusable roles</div>
             </div>
             <div class="panel">
-              <div class="stat-val mono c3">1</div>
-              <div class="stat-lbl">Essentials LB</div>
+              <div class="stat-val mono c3">6</div>
+              <div class="stat-lbl">Inventory groups</div>
             </div>
             <div class="panel">
-              <div class="stat-val mono c4">1</div>
-              <div class="stat-lbl">NAT Gateway</div>
-            </div>
-            <div class="panel">
-              <div class="stat-val mono c5">0</div>
-              <div class="stat-lbl">VM Public IPs</div>
+              <div class="stat-val mono c4">7</div>
+              <div class="stat-lbl">Managed hosts</div>
             </div>
           </div>
         </div>
 
         <div class="slide-foot">
-          <div>Contributors: <strong style="color:var(--fg);">Jussi Sahlberg</strong> &amp; <strong style="color:var(--fg);">Klaudija Majamäki</strong></div>
+          <div>Contributors: <strong style="color:var(--fg);">Klaudija Majamäki</strong> &amp; <strong style="color:var(--fg);">Jussi Sahlberg</strong></div>
           <div><kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>N</kbd> Notes · <kbd>G</kbd> Grid</div>
         </div>
       </section>
 
-      <!-- SLIDE 2: Executive Summary -->
+      <!-- SLIDE 2: Inventory and lifecycle -->
       <section class="slide"
-        data-title="Executive Summary"
-        data-notes="Give the complete executive picture on one slide: what infra/ owns vs. Ansible, the zero-public-IP security model, UpCloud-specific design trade-offs (Essentials LB/NAT, 5-Starter limit, TLS passthrough), and automated SSH/inventory handoff.">
+        aria-label="Slide 2"
+        data-title="Inventory and the Ansible lifecycle"
+        data-notes="Ansible's dynamic inventory discovers started UpCloud servers and groups them using role labels. The project keeps discovery separate from play selection: bootstrap, hardening, and audit target all hosts; the mirriFeed deployment selects proxy-01, app-01, and db-01. Walk through the recommended order and explain why bootstrap comes first.">
         <div class="slide-head">
           <div>
-            <div class="eyebrow">01 · Executive Summary</div>
-            <h2>What <span class="mono">infra/</span> Delivers &amp; Key Design Decisions</h2>
+            <div class="eyebrow">01 · Discover &amp; manage</div>
+            <h2>One inventory, a clear server lifecycle</h2>
           </div>
-          <span class="tag mono">Zero-to-Cloud Foundation</span>
+          <span class="tag mono">ansible/upcloud.yml</span>
         </div>
 
-        <div style="margin:auto 0; display:flex; flex-direction:column; gap:12px; padding:8px 0;">
-          <div class="panel" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
-            <div style="flex:1; min-width:260px;">
-              <div class="eyebrow" style="margin-bottom:4px;">Mission &amp; Boundary</div>
-              <div style="font-size:14px;">
-                Provision an isolated, repeatable UpCloud VPC in <span class="mono" style="font-size:12px;">fi-hel1</span> from zero resources—covering networks, routing, load balancing, VMs, and private firewalls—while leaving OS and service configuration to Ansible.
-              </div>
-            </div>
-            <div class="mono" style="font-size:12px; padding:8px 12px; border-radius:6px; border:1px solid var(--card-border); background:var(--card);">
-              <div><span style="color:var(--muted);">Auth:</span> UPCLOUD_TOKEN</div>
-              <div><span style="color:var(--muted);">Keys:</span> terraform.tfvars</div>
-              <div><span style="color:var(--muted);">State:</span> AES-GCM encrypted</div>
-            </div>
+        <div class="grid-2" style="margin:auto 0; padding:12px 0; align-items:stretch;">
+          <div class="panel">
+            <div class="eyebrow" style="margin-bottom:8px;">Dynamic inventory</div>
+            <p style="margin:0 0 10px; color:var(--muted);">The UpCloud plugin finds started servers in Helsinki, uses hostnames as Ansible connection targets, and builds groups from each host's <span class="mono">role=…</span> label.</p>
+            <pre class="mono">plugin: upcloud.cloud.servers
+zones: [fi-hel1]
+states: [started]
+connect_with: private_ipv4
+compose:
+  ansible_host: hostname
+groups:
+  db: "'role=db' in labels"
+  mgmt: "'role=mgmt' in labels"
+  proxy: "'role=proxy' in labels"
+  bastion: "'role=bastion' in labels"
+  app: "'role=app' in labels"
+  mon: "'role=mon' in labels"</pre>
+            <div style="margin-top:10px;"><code class="mono">ansible-inventory --graph</code></div>
           </div>
-
-          <div class="grid-2">
-            <div class="panel">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong class="c1">1. Private-by-Default Topology</strong>
-                <span class="mono" style="font-size:12px; color:var(--muted);">network.tf</span>
+          <div>
+            <div class="eyebrow" style="margin:0 0 8px 2px;">Recommended order</div>
+            <div class="ansible-flow" style="grid-template-columns:1fr 1fr;">
+              <div class="ansible-step">
+                <h3><span class="c1">01</span> Bootstrap</h3>
+                <p>Create <span class="mono">pena</span>, configure sudo and install essentials.</p>
               </div>
-              <div style="font-size:12px; color:var(--muted);">
-                4 segmented <span class="mono" style="color:var(--fg);">/24</span> SDN subnets (<span class="mono">DMZ</span>, <span class="mono">MGMT</span>, <span class="mono">DB</span>, <span class="mono">App</span>) connected via <span class="mono">SDN Router</span> and <span class="mono">nat-gw-fi-hel1</span>. Zero VMs hold public IPs.
+              <div class="ansible-step">
+                <h3><span class="c2">02</span> Harden</h3>
+                <p>Enforce SSH key-only access; validate before restart.</p>
               </div>
-            </div>
-
-            <div class="panel">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong class="c3">2. Single Ingress Edge</strong>
-                <span class="mono" style="font-size:12px; color:var(--muted);">fi-hel1-lb1</span>
+              <div class="ansible-step">
+                <h3><span class="c3">03</span> Audit</h3>
+                <p>Assert the effective security settings on hosts.</p>
               </div>
-              <div style="font-size:12px; color:var(--muted);">
-                One complimentary <span class="mono" style="color:var(--fg);">essentials</span> LB exposes TCP <span class="mono">22</span> (to <span class="mono">bastion-01</span>) and <span class="mono">80/443</span> (to <span class="mono">proxy-01</span>) with TLS passthrough and TCP health checks.
-              </div>
-            </div>
-
-            <div class="panel">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong class="c2">3. Pragmatic Fleet &amp; Security</strong>
-                <span class="mono" style="font-size:12px; color:var(--muted);">compute.tf · firewall.tf</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted);">
-                7 Debian 13 VMs (5 Starter + 2 Premium around UpCloud's 5-Starter account cap). Default-drop private firewalls enforce tier isolation on <span class="mono">db-01</span>, <span class="mono">app-01</span>, and <span class="mono">app-02</span>.
+              <div class="ansible-step">
+                <h3><span class="c4">04</span> Deploy</h3>
+                <p>Configure the database, backend and frontend roles.</p>
               </div>
             </div>
-
-            <div class="panel">
-              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <strong class="c4">4. Auto-Synced Ops &amp; Inventory</strong>
-                <span class="mono" style="font-size:12px; color:var(--muted);">inventory.tf · ssh_config.tf</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted);">
-                Every <span class="mono">apply</span> outputs role-grouped <span class="mono">inventory</span> and regenerates gitignored <span class="mono">infra/ssh_config</span> for OpenSSH <span class="mono">Include</span>. Docs cover <span class="mono">upctl</span> &amp; Starter billing.
-              </div>
-            </div>
+            <p class="side-note" style="margin:10px 0 0;">Bootstrap runs as root before hardening disables root SSH login. App deployment targets only <span class="mono">db-01</span>, <span class="mono">app-01</span> and <span class="mono">proxy-01</span>.</p>
           </div>
         </div>
-
         <div class="slide-foot">
-          <span>Files: <span class="mono">providers.tf</span>, <span class="mono">variables.tf</span>, <span class="mono">locals.tf</span>, <span class="mono">network.tf</span>, <span class="mono">compute.tf</span>, <span class="mono">firewall.tf</span>, <span class="mono">inventory.tf</span>, <span class="mono">ssh_config.tf</span>, <span class="mono">outputs.tf</span></span>
-          <span>Handoff to <span class="mono">test_ansible/</span></span>
+          <span>Inventory discovery is separate from playbook host selection.</span>
+          <span><span class="mono">ansible/</span> · Dynamic inventory + reusable automation</span>
         </div>
       </section>
 
-      <!-- SLIDE 3: Network & Ingress -->
+      <!-- SLIDE 3: Supporting infrastructure context -->
       <section class="slide"
-        data-title="Network & Ingress"
-        data-notes="Walk through the interactive topology (matching topology_infra.drawio) alongside the two key network behaviors: (1) SDN Router ignores static_route drift managed by UpCloud NAT, and (2) fi-hel1-lb1 runs TCP mode — meaning TLS passthrough on 443 and LB-proxied client IPs on port 22.">
+        aria-label="Slide 3"
+        data-title="The hosts Ansible manages"
+        data-notes="This is context, not the main topic: OpenTofu creates the private network and VMs, then Ansible configures them. The application deployment uses proxy-01, app-01 and db-01. Click nodes to inspect the network; the two app hosts exist, but the mirriFeed playbook currently deploys to app-01 only.">
         <div class="slide-head">
           <div>
-            <div class="eyebrow">02 · Network &amp; Ingress</div>
-            <h2>SDN Topology, NAT Egress &amp; <span class="mono">fi-hel1-lb1</span></h2>
+            <div class="eyebrow">02 · Supporting context</div>
+            <h2>Ansible configures hosts inside this private VPC</h2>
           </div>
-          <span class="tag">Click diagram nodes to inspect</span>
+          <span class="tag">OpenTofu creates · Ansible configures</span>
         </div>
 
         <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:8px 0;">
@@ -694,221 +715,179 @@
           </div>
 
           <div id="topo-inspector" class="panel" style="padding:8px 14px; font-size:12px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-            <div><strong style="color:var(--primary);">Tip:</strong> Click any node above to inspect its OpenTofu resource details.</div>
+            <div><strong style="color:var(--primary);">Tip:</strong> Click a node to inspect the network context for Ansible's targets.</div>
             <span class="mono" style="color:var(--muted);">network.tf · locals.tf</span>
           </div>
 
           <div class="grid-3" style="font-size:12px;">
             <div class="panel" style="padding:11px 12px;">
-              <strong class="c1">DHCP &amp; Routing:</strong> All 4 subnets enable DHCP + default route with UpCloud DNS (<span class="mono">94.237.40.9</span>, <span class="mono">94.237.127.9</span>). <span class="mono">SDN Router</span> sets <span class="mono">ignore_changes = [static_route]</span>.
+              <strong class="c1">Platform:</strong> OpenTofu provisions the private VPC, seven Debian hosts and their network access. No VM has a public IP.
             </div>
             <div class="panel" style="padding:11px 12px;">
-              <strong class="c3">TLS Passthrough:</strong> <span class="mono">fi-hel1-lb1</span> runs <span class="mono">tcp</span> mode on 80 &amp; 443 (<span class="mono">for_each = local.proxy_ports</span>), so <span class="mono">proxy-01</span> owns TLS certs &amp; termination.
+              <strong class="c3">Application path:</strong> Public traffic reaches <span class="mono">proxy-01</span>, then the backend on <span class="mono">app-01</span>, then PostgreSQL on <span class="mono">db-01</span>.
             </div>
             <div class="panel" style="padding:11px 12px;">
-              <strong class="warn">LB Source IP Note:</strong> Because <span class="mono">fi-hel1-lb1</span> proxies TCP 22, <span class="mono">bastion-01</span> sees the LB's private DMZ IP rather than the client's IP.
+              <strong class="warn">Ansible scope:</strong> Bootstrap, hardening and audit target all inventory hosts; the app playbook targets the three application hosts only.
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: Compute & Security -->
+      <!-- SLIDE 4: Idempotence and security -->
       <section class="slide"
-        data-title="Compute Fleet & Private Firewalls"
-        data-notes="Combine compute and firewall architecture cleanly: 7 Debian 13 private-only servers (5 Starter + 2 Premium due to UpCloud's 5-Starter account limit), plus db-servers (db-01) and app-servers (app-01, app-02). Emphasize the two UpCloud private firewall caveats.">
+        aria-label="Slide 4"
+        data-title="Safer, repeatable changes"
+        data-notes="Explain how Ansible makes security changes repeatable and checkable. Bootstrap creates pena before hardening. The hardening role first verifies passwordless sudo, writes an SSH drop-in, validates with sshd -t, then uses a handler to restart SSH only if the file changed. The audit role reads effective settings via sshd -T and asserts them, so drift makes the run fail. Idempotence means a second run should report no changes when the system already matches the declared state.">
         <div class="slide-head">
           <div>
-            <div class="eyebrow">03 · Compute &amp; Security</div>
-            <h2>Compute Fleet, Plan Cap &amp; Private SDN Firewalls</h2>
+            <div class="eyebrow">03 · Security &amp; repeatability</div>
+            <h2>Make the desired state explicit—and verify it</h2>
           </div>
-          <span class="tag mono">compute.tf · firewall.tf</span>
+          <span class="tag mono">bootstrap → hardening → audit</span>
         </div>
 
-        <div class="grid-12" style="margin:auto 0; padding:8px 0; align-items:start;">
-          <!-- Left: Fleet Table -->
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <div style="border:1px solid var(--card-border); border-radius:8px; overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Host</th>
-                    <th>Subnet</th>
-                    <th>Label</th>
-                    <th>Plan</th>
-                    <th>Firewall</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">bastion-01</td>
-                    <td>DMZ</td>
-                    <td class="mono">role=bastion</td>
-                    <td class="mono">STARTER-1xCPU-1GB</td>
-                    <td style="color:var(--muted);">—</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">proxy-01</td>
-                    <td>DMZ</td>
-                    <td class="mono">role=proxy</td>
-                    <td class="mono">STARTER-1xCPU-1GB</td>
-                    <td style="color:var(--muted);">—</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">mgmt-01</td>
-                    <td>MGMT</td>
-                    <td class="mono">role=mgmt</td>
-                    <td class="mono">STARTER-1xCPU-1GB</td>
-                    <td style="color:var(--muted);">—</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">mon-01</td>
-                    <td>MGMT</td>
-                    <td class="mono">role=mon</td>
-                    <td class="mono c5" style="font-weight:600;">PREMIUM-1xCPU-1GB</td>
-                    <td style="color:var(--muted);">—</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">db-01</td>
-                    <td>DB</td>
-                    <td class="mono">role=db</td>
-                    <td class="mono">STARTER-1xCPU-1GB</td>
-                    <td class="ok" style="font-weight:600;">db-servers</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">app-01</td>
-                    <td>App</td>
-                    <td class="mono">role=app</td>
-                    <td class="mono">STARTER-1xCPU-1GB</td>
-                    <td class="ok" style="font-weight:600;">app-servers</td>
-                  </tr>
-                  <tr>
-                    <td class="mono" style="font-weight:600;">app-02</td>
-                    <td>App</td>
-                    <td class="mono">role=app</td>
-                    <td class="mono c5" style="font-weight:600;">PREMIUM-1xCPU-1GB</td>
-                    <td class="ok" style="font-weight:600;">app-servers</td>
-                  </tr>
-                </tbody>
-              </table>
+        <div style="margin:auto 0; padding:10px 0; display:flex; flex-direction:column; gap:14px;">
+          <div class="ansible-map">
+            <div class="panel">
+              <div class="map-title c1">Playbook</div>
+              <div class="mono">hardening.yml</div>
+              <div style="color:var(--muted); margin-top:5px;">Selects <span class="mono">all</span> hosts and enables privilege escalation.</div>
             </div>
-            <div class="panel" style="font-size:12px; color:var(--muted); padding:11px 12px;">
-              <strong style="color:var(--fg);">Debian 13 + Hardened Defaults:</strong> Private NICs only, <span class="mono">create_password = false</span>, SSH key-only <span class="mono">root</span>. UpCloud caps <span class="mono">STARTER</span> plans at <strong style="color:var(--fg);">5 per account</strong>, so <span class="mono">mon-01</span> &amp; <span class="mono">app-02</span> use <span class="mono">PREMIUM-1xCPU-1GB</span>.
+            <div class="panel">
+              <div class="map-title c2">Role</div>
+              <div class="mono">hardening</div>
+              <div style="color:var(--muted); margin-top:5px;">Groups related security tasks and its SSH restart handler.</div>
+            </div>
+            <div class="panel">
+              <div class="map-title c3">Tasks</div>
+              <div class="mono">preflight → configure → validate</div>
+              <div style="color:var(--muted); margin-top:5px;">Check sudo, write policy, then run <span class="mono">sshd -t</span>.</div>
+            </div>
+            <div class="panel">
+              <div class="map-title c4">Handler + audit</div>
+              <div class="mono">Restart SSH · assert</div>
+              <div style="color:var(--muted); margin-top:5px;">Restart only on change; audit effective settings with <span class="mono">sshd -T</span>.</div>
             </div>
           </div>
 
-          <!-- Right: Firewalls & Caveats -->
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:12px;">
-            <div class="panel" style="padding:11px 13px;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                <strong class="mono" style="font-size:13px;">db-servers</strong>
-                <span class="mono" style="color:var(--muted);">db-01</span>
-              </div>
-              <div style="color:var(--muted); margin-bottom:6px;">Default: <span class="mono err">in: drop</span> · <span class="mono ok">out: accept</span></div>
-              <ul class="clean mono">
-                <li>• 22/tcp   ← DMZ, MGMT</li>
-                <li>• 5432/tcp ← App (PostgreSQL)</li>
-                <li>• 3306/tcp ← App (MySQL)</li>
-                <li>• all/out  → IPv4</li>
-              </ul>
+          <div class="grid-3">
+            <div class="panel">
+              <div class="eyebrow c1">Safe access transition</div>
+              <p style="margin:6px 0 0; color:var(--muted);">Bootstrap creates <span class="mono">pena</span>, passwordless sudo and an authorized key. It must run before root SSH is disabled.</p>
             </div>
-
-            <div class="panel" style="padding:11px 13px;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                <strong class="mono" style="font-size:13px;">app-servers</strong>
-                <span class="mono" style="color:var(--muted);">app-01, app-02</span>
-              </div>
-              <div style="color:var(--muted); margin-bottom:6px;">Default: <span class="mono err">in: drop</span> · <span class="mono ok">out: accept</span></div>
-              <ul class="clean mono">
-                <li>• 22/tcp     ← bastion-01/32, MGMT</li>
-                <li>• 161/udp    ← MGMT (SNMP)</li>
-                <li>• 80,443/tcp ← DMZ (proxy-01)</li>
-              </ul>
+            <div class="panel">
+              <div class="eyebrow c2">Validated configuration</div>
+              <p style="margin:6px 0 0; color:var(--muted);">SSH hardening disables root and password login, then validates the config before a notified service restart.</p>
             </div>
-
-            <div class="panel-warn" style="padding:10px 13px;">
-              <div class="warn" style="font-weight:700; margin-bottom:4px;">UpCloud Firewall Caveats</div>
-              <div style="color:var(--muted);">1. Rules apply <em>after</em> boot (not guaranteed from first boot).</div>
-              <div style="color:var(--muted); margin-top:2px;">2. Rulesets protect attached VMs, not subnets—each VM needs explicit attachment.</div>
+            <div class="panel">
+              <div class="eyebrow c3">A check that can fail</div>
+              <p style="margin:6px 0 0; color:var(--muted);">The audit play asserts effective settings. A mismatch fails visibly instead of silently passing.</p>
             </div>
+          </div>
+          <div class="panel" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <strong>Roles keep automation reusable; tasks do the work, templates render configuration, and handlers react to changes.</strong>
+            <span class="mono" style="color:var(--muted);">users · common · hardening · audit</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 5: Operations, SSH Sync & Ansible Handoff -->
+      <!-- SLIDE 5: Application deployment -->
       <section class="slide"
-        data-title="Operations, SSH Sync & Ansible Handoff"
-        data-notes="Wrap up with day-2 operations: OpenTofu auto-generates gitignored infra/ssh_config via local_file + templates/ssh_config.tftpl so rebuilt VMs stay synced for SSH Include; upctl lifecycle and Starter billing-while-stopped warning; role-grouped inventory output and test_ansible/upcloud.yml dynamic inventory.">
+        aria-label="Slide 5"
+        data-title="Deploy a real application"
+        data-notes="Use mirriFeed as the concrete application workload, not the presentation's main subject. Walk from database to backend to frontend, noting that the playbook is split into plays with explicit hosts and roles. Show safe inspection commands before any run; --check is not a full simulation, especially for builds and first deployments. Never display decrypted Vault values, then transition to how AI supported the project.">
         <div class="slide-head">
           <div>
-            <div class="eyebrow">04 · Operations &amp; Integration</div>
-            <h2>Auto-Synced SSH, Lifecycle &amp; Ansible Handoff</h2>
+            <div class="eyebrow">04 · Real-world workload</div>
+            <h2>One deployment playbook, roles per service</h2>
           </div>
-          <span class="tag mono">ssh_config.tf · inventory.tf · upcloud.yml</span>
+          <span class="tag mono">playbooks/mirrifeed.yml</span>
         </div>
 
-        <div class="grid-3" style="margin:auto 0; padding:8px 0; align-items:stretch;">
-          <!-- Column 1: Auto-synced SSH -->
-          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="eyebrow c1">1. Auto-Synced SSH Config</div>
-              <div style="font-size:12px; color:var(--muted);">
-                <span class="mono" style="color:var(--fg);">ssh_config.tf</span> writes gitignored <span class="mono" style="color:var(--fg);">infra/ssh_config</span> on every <span class="mono">apply</span>; place <span class="mono">Include</span> at the top of <span class="mono">~/.ssh/config</span>:
-              </div>
-              <pre class="mono">Include ~/.../infra/ssh_config
-
-Host bastion-01 proxy-01 ...
-  User root
-  IdentityFile ~/.ssh/your_key</pre>
-              <pre class="mono">tofu output inventory
-tofu output compute_private_ips</pre>
+        <div style="margin:auto 0; padding:10px 0; display:flex; flex-direction:column; gap:12px;">
+          <div class="ansible-flow">
+            <div class="ansible-step">
+              <h3><span class="c1">01</span> Host entries</h3>
+              <p><span class="mono">proxy-01 · app-01 · db-01</span><br /><span class="mono">mirrifeed_hosts</span> keeps private names consistent.</p>
             </div>
-            <div style="font-size:12px; color:var(--muted);">
-              Inspect cloud state with <span class="mono">upctl server/load-balancer/gateway/router/network list</span>.
+            <div class="ansible-step">
+              <h3><span class="c2">02</span> Database</h3>
+              <p><span class="mono">db-01 → mirrifeed_db</span><br />Install and configure PostgreSQL; bootstrap schema.</p>
+            </div>
+            <div class="ansible-step">
+              <h3><span class="c3">03</span> Backend</h3>
+              <p><span class="mono">app-01 → mirrifeed_backend</span><br />Build Node.js service, migrate DB, manage systemd.</p>
+            </div>
+            <div class="ansible-step">
+              <h3><span class="c4">04</span> Frontend</h3>
+              <p><span class="mono">proxy-01 → mirrifeed_frontend</span><br />Build SPA, configure Nginx and TLS.</p>
             </div>
           </div>
 
-          <!-- Column 2: Cost & Lifecycle -->
-          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="eyebrow warn">2. Lifecycle &amp; Billing</div>
-              <pre class="mono">upctl server stop --wait \
-  bastion-01 proxy-01 mgmt-01 \
-  db-01 app-01 app-02 mon-01</pre>
-              <ul class="clean" style="font-size:12px; color:var(--muted);">
-                <li>• <strong style="color:var(--fg);">Essentials:</strong> NAT GW &amp; LB are complimentary within UpCloud limits.</li>
-                <li style="margin-top:6px;">• <strong style="color:var(--fg);">Starter Billing:</strong> Stopping idle servers halts workloads &amp; bastion SSH, <strong style="color:var(--fg);">but Starter plans continue to be billed while stopped</strong>.</li>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="eyebrow" style="margin-bottom:8px;">Inspect before applying</div>
+              <pre class="mono">cd ansible
+ansible-inventory --graph
+ansible-playbook playbooks/mirrifeed.yml --syntax-check
+ansible-playbook playbooks/mirrifeed.yml --check --diff</pre>
+              <p style="margin:8px 0 0; color:var(--muted);">Check mode is a useful preview, not a complete simulation of builds or first deployments.</p>
+            </div>
+            <div class="panel">
+              <div class="eyebrow c3" style="margin-bottom:8px;">Secrets &amp; controlled changes</div>
+              <ul class="clean" style="color:var(--muted);">
+                <li>• Vault encrypts database and JWT secrets.</li>
+                <li>• Sensitive environment rendering uses <span class="mono">no_log</span>.</li>
+                <li>• Use <span class="mono">--limit</span> and tags to narrow a run.</li>
+                <li>• Pin a release with <span class="mono">-e mirrifeed_repo_version=v1.0.0</span>.</li>
               </ul>
-            </div>
-            <div style="font-size:12px; color:var(--muted); border-top:1px solid var(--card-border); padding-top:8px;">
-              Destroy non-persistent lab infra when unneeded to eliminate compute charges.
-            </div>
-          </div>
-
-          <!-- Column 3: Ansible & Next Steps -->
-          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div class="eyebrow c3">3. Ansible Bridge &amp; Backlog</div>
-              <pre class="mono">plugin: upcloud.cloud.servers
-connect_with: private_ipv4
-groups:
-  db: "'role=db' in labels"
-  mgmt: "'role=mgmt' in labels"
-  proxy: "'role=proxy' in labels"
-  bastion: "'role=bastion' in labels"
-  app: "'role=app' in labels"</pre>
-              <div style="font-size:12px; color:var(--muted);">
-                <div style="font-weight:700; color:var(--fg); margin-bottom:4px;">Next Improvements:</div>
-                <div>• Add <span class="mono">mon: "'role=mon' in labels"</span> to <span class="mono">upcloud.yml</span></div>
-                <div>• Consider DMZ &amp; MGMT private firewall rulesets</div>
-                <div>• Sync <span class="mono">infra/README.md</span> (<span class="mono">app-02</span> FW &amp; 7-VM stop note)</div>
-              </div>
+              <div class="side-note" style="margin-top:10px;">OpenTofu provisions the hosts and network. Ansible configures them. mirriFeed is the example workload.</div>
             </div>
           </div>
         </div>
 
         <div class="slide-foot">
-          <span>Demo ready: <span class="mono">cd infra &amp;&amp; tofu plan</span></span>
-          <span>Questions? · Jussi Sahlberg &amp; Klaudija Majamäki</span>
+          <span>Demo: inventory → syntax check → optional preview → explain <span class="mono">ok / changed / failed</span>.</span>
+          <span>Next: how we used AI as a coding assistant</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: AI usage -->
+      <section class="slide"
+        aria-label="Slide 6"
+        data-title="How we used AI"
+        data-notes="Describe AI as a local coding assistant, not an autonomous operator. The team used Copilot CLI / SDK in VS Code for focused tasks across Ansible, OpenTofu, documentation and slides. Human authors decided the design, reviewed and ran changes, and operated infrastructure with their own credentials. The AI could not reach the servers on its own; secrets were kept out of prompts and the repository.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">05 · AI in the workflow</div>
+            <h2>AI helped with the work. People owned the result.</h2>
+          </div>
+          <span class="tag">Human-directed · locally assisted</span>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0; padding:12px 0; align-items:stretch;">
+          <div class="panel">
+            <div class="eyebrow c1" style="margin-bottom:8px;">Where AI helped</div>
+            <p style="margin:0; color:var(--muted);">Focused tasks across Ansible playbooks and roles, OpenTofu infrastructure, documentation, diagrams and this presentation.</p>
+            <div class="side-note" style="margin-top:12px;">Copilot CLI / SDK in VS Code, working locally with repository tools.</div>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c2" style="margin-bottom:8px;">How we worked</div>
+            <p style="margin:0; color:var(--muted);">We supplied task-specific prompts, kept changes scoped, and asked for plans or checks where useful. The authors made the design decisions.</p>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c3" style="margin-bottom:8px;">Review and verification</div>
+            <p style="margin:0; color:var(--muted);">Human authors reviewed and ran changes. They performed infrastructure and playbook operations themselves; AI did not independently access the servers.</p>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c4" style="margin-bottom:8px;">Secrets stay private</div>
+            <p style="margin:0; color:var(--muted);">Vault passwords, SSH private keys and provider credentials were not given to AI or committed to the repository.</p>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>AI was an assistant—not the owner or operator of the infrastructure.</span>
+          <span>Questions? · Klaudija Majamäki &amp; Jussi Sahlberg</span>
         </div>
       </section>
 
@@ -930,10 +909,10 @@ groups:
   <footer id="deck-footer">
     <button id="btn-prev" type="button" class="btn">← Prev</button>
     <div class="progress-wrap">
-      <div class="progress-track">
-        <div id="progress-bar" class="progress-fill" style="width:20%;"></div>
+      <div class="progress-track" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+        <div id="progress-bar" class="progress-fill" style="width:16.67%;"></div>
       </div>
-      <span id="slide-counter" class="counter mono">1 / 5</span>
+      <span id="slide-counter" class="counter mono" aria-live="polite">1 / 6</span>
     </div>
     <button id="btn-next" type="button" class="btn">Next →</button>
   </footer>
@@ -959,6 +938,7 @@ groups:
       const btnNext = document.getElementById('btn-next');
       const counter = document.getElementById('slide-counter');
       const progressBar = document.getElementById('progress-bar');
+      const progressTrack = document.querySelector('.progress-track');
       const notesDrawer = document.getElementById('notes-drawer');
       const notesText = document.getElementById('notes-text');
       const overviewModal = document.getElementById('overview-modal');
@@ -970,6 +950,8 @@ groups:
         slides.forEach((s, i) => s.classList.toggle('active', i === current));
         counter.textContent = `${current + 1} / ${total}`;
         progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        progressTrack.setAttribute('aria-valuemax', String(total));
+        progressTrack.setAttribute('aria-valuenow', String(current + 1));
         btnPrev.disabled = current === 0;
         btnNext.disabled = current === total - 1;
         notesText.textContent = slides[current].dataset.notes || '';
@@ -1052,10 +1034,20 @@ groups:
       };
       const topoInspector = document.getElementById('topo-inspector');
       document.querySelectorAll('.topo-node').forEach((node) => {
-        node.addEventListener('click', () => {
-          const id = node.dataset.node;
+        const id = node.dataset.node;
+        const inspect = () => {
           if (topoDetails[id]) {
             topoInspector.innerHTML = `<div>${topoDetails[id]}</div><span class="mono" style="color:var(--muted);">network.tf / compute.tf</span>`;
+          }
+        };
+        node.setAttribute('tabindex', '0');
+        node.setAttribute('role', 'button');
+        node.setAttribute('aria-label', `Inspect ${node.textContent.trim().replace(/\s+/g, ' ')}`);
+        node.addEventListener('click', inspect);
+        node.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            inspect();
           }
         });
       });
