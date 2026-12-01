@@ -12,7 +12,7 @@ h6 Mini project for Tero Karvinen.
 
 LICENSE: GNU General Public License v3.0
 
-The project was tested and run on Linux Debian 13.3.0 amd64 and macOS
+The project was tested and run on Linux Debian 13.3.0 and macOS
 
 
 ## Description
