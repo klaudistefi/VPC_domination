@@ -17,9 +17,10 @@ The project was tested and run on Linux Debian 13.3.0 amd64 and macOS
 
 ## Description
 
+VPC_domination is a server management mini-project for the Palvelinten Hallinta course. The project demonstrates how cloud infrastructure can be created, configured, secured and managed. The project uses OpenTofu to create cloud infrastructure on UpCloud and Ansible to configure servers, manage user access, apply security settings and deploy the MirriFeed application.
 
 
-## What will it do?
+## Goals
 
 
 
