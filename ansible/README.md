@@ -8,19 +8,43 @@ This project uses Ansible to manage and configure servers in UpCloud.
 
 ## Structure:
 
-- ansible.cfg - Ansible configuration.
+```
+ansible/
+├── ansible.cfg            # Main config (inventory, roles path, vault password file)
+├── ansible-local.cfg      # Same config without vault_password_file
+├── upcloud.yml            # Dynamic inventory for UpCloud servers
+├── group_vars/all/
+│   ├── main.yml           # Shared variables (SSH user, mirriFeed settings)
+│   └── vault.yml          # Ansible Vault encrypted secrets
+├── playbooks/
+│   ├── bootstrap.yml      # Initial manager user setup
+│   ├── hardening.yml      # SSH hardening
+│   ├── audit.yml          # Security audit
+│   └── mirrifeed.yml      # mirriFeed application deployment
+├── roles/                 # Reusable roles (see "Roles and tasks")
+└── ssh-keys/              # Local SSH keys (git-ignored, never commit)
+```
 
-- upcloud.yml - Dynamic inventory for UpCloud servers.
+## Requirements
 
-- playbooks/ - Main Ansible playbooks.
+- Ansible (a virtual environment is expected in `.venv/`).
+- Collections: `upcloud.cloud`, `community.general`, `ansible.posix`.
+- `UPCLOUD_USERNAME` and `UPCLOUD_PASSWORD` (or `UPCLOUD_TOKEN`) environment variables for the dynamic inventory.
+- Vault password in `~/.ansible_vault_password_mirrifeed` (used by `ansible.cfg`). Without it, use `ansible-local.cfg` and `--ask-vault-pass`.
 
-- roles/ - Reusable Ansible tasks.
+Example setup:
+
+```
+cd ansible
+source .venv/bin/activate
+ansible-galaxy collection install upcloud.cloud community.general ansible.posix
+```
 
 ## Inventory
 
-The project uses the UpCloud dynamic inventory plugin to find running servers.
+The project uses the UpCloud dynamic inventory plugin (`upcloud.yml`) to find running servers in zone `fi-hel1`. Hosts are connected through their private IPv4 address and grouped by the server `role=<name>` label.
 
-Servers:
+Groups:
 
 - mgmt
 
@@ -34,13 +58,110 @@ Servers:
 
 - mon
 
-## Bootstrap
+Show the resolved inventory:
 
-The bootstrap playbook is used for initial user configuration.
+```
+ansible-inventory --graph
+ansible all -m ping
+```
 
-It creates the manager user pena and allows the user to run sudo commands without entering a password.
+## Variables and secrets
 
-### Commands
+Shared variables are in `group_vars/all/main.yml`: the SSH user (`pena`, with sudo become), mirriFeed repository, domain, private SDN IPs/hostnames, database, and directory settings.
+
+Secrets (`vault_mirrifeed_db_password`, `vault_mirrifeed_jwt_secret`) are stored encrypted in `group_vars/all/vault.yml`.
+
+```
+ansible-vault view group_vars/all/vault.yml
+ansible-vault edit group_vars/all/vault.yml
+```
+
+Override variables for a single run:
+
+```
+ansible-playbook playbooks/mirrifeed.yml -e mirrifeed_repo_version=v1.0.0
+```
+
+## Playbooks
+
+| Playbook | Hosts | Roles | Purpose |
+| --- | --- | --- | --- |
+| `bootstrap.yml` | all (connects as `root`) | `users`, `common` | Create manager user `pena`, sudo, SSH key and basic tools |
+| `hardening.yml` | all | `hardening` | Harden SSH configuration |
+| `audit.yml` | all | `audit` | Verify sudo and SSH security settings |
+| `mirrifeed.yml` | proxy-01, app-01, db-01 | `mirrifeed_hosts`, `mirrifeed_db`, `mirrifeed_backend`, `mirrifeed_frontend` | Deploy the mirriFeed application |
+
+Recommended order for a new server: `bootstrap.yml` → `hardening.yml` → `audit.yml` → `mirrifeed.yml`. Hardening disables root login, so bootstrap must be run first.
+
+## Roles and tasks
+
+### users
+
+Creates the manager user and its access.
+
+- Creates user `pena` with a bash shell and home directory.
+- Allows `pena` passwordless sudo through `/etc/sudoers.d/pena` (validated with `visudo`).
+- Adds `roles/users/files/pena_id_ed25519.pub` to pena's authorized keys.
+
+### common
+
+- Installs basic utilities: tree, htop, curl, wget, vim.
+
+### hardening
+
+- Checks that `pena` has working passwordless sudo (so you cannot lock yourself out).
+- Writes `/etc/ssh/sshd_config.d/00-ansible-hardening.conf`: root login disabled, password and keyboard-interactive authentication disabled, public key authentication only, empty passwords disabled, `MaxAuthTries 3`, `LoginGraceTime 30`, X11 and agent forwarding disabled.
+- Validates the configuration with `sshd -t`.
+- Handler: restarts SSH when the configuration changes.
+
+### audit
+
+- Checks passwordless sudo for `pena`.
+- Reads the effective SSH configuration with `sshd -T`.
+- Asserts that all hardening settings are active. The playbook fails if any setting differs.
+
+### mirrifeed_hosts
+
+Manages internal `/etc/hosts` entries for db-01, app-01 and proxy-01.
+
+- `present.yml` adds the entries (default); `absent.yml` removes them.
+- Controlled by `mirrifeed_hosts_state` (`present` or `absent`).
+
+### mirrifeed_db (db-01)
+
+Tags: `db`, `packages`, `config`, `bootstrap`.
+
+- `packages.yml`: installs PostgreSQL 17 and git, enables and starts the service.
+- `configure.yml`: sets `listen_addresses`, enables SSL, and allows SSL connections (`scram-sha-256`) from app-01 in `pg_hba.conf`.
+- `bootstrap.yml`: clones the mirriFeed repository and runs `deploy/postgres/init.sql` to create the database role and database if they do not exist yet.
+- Handlers: restart/reload PostgreSQL.
+
+### mirrifeed_backend (app-01)
+
+Tags: `backend`, `runtime`, `build`, `service`.
+
+- `runtime.yml`: installs build prerequisites and Node.js 22 LTS (NodeSource), creates the `mirrifeed` system user and group.
+- `build.yml`: creates app and config directories, clones the repository, installs npm dependencies, builds the TypeScript backend, prunes dev dependencies, and renders `/etc/mirrifeed/backend.env` from `backend.env.j2` (secrets, `no_log`).
+- `service.yml`: runs database migrations and installs the `mirrifeed-backend` systemd unit.
+- Handlers: reload systemd, restart `mirrifeed-backend`.
+
+### mirrifeed_frontend (proxy-01)
+
+- Installs Nginx, Certbot, rsync and Node.js 22 LTS.
+- Clones the repository, builds the frontend SPA and syncs `dist/` to the web root.
+- Renders the Nginx site from `mirrifeed.conf.j2` (reverse proxy to the backend), obtains a Let's Encrypt certificate with Certbot (webroot), then renders the HTTPS configuration.
+- Validates the configuration with `nginx -t`.
+- Handler: reloads Nginx.
+
+## Usage examples
+
+Run all commands from the `ansible/` directory.
+
+### Bootstrap
+
+Run once on new servers. The playbook connects as `root`, creates the manager user `pena`, grants passwordless sudo and installs pena's public SSH key (`roles/users/files/pena_id_ed25519.pub`). This lets the manager node (mgmt-01) connect with SSH keys instead of passwords.
+
+The private SSH key is stored on mgmt-01 and must not be added to the Git repository.
 
 Check playbook syntax:
 
@@ -60,34 +181,66 @@ Run only on app-01:
 ansible-playbook playbooks/bootstrap.yml --limit app-01
 ```
 
-### SSH Key Authentication
-
-The bootstrap playbook also configures SSH key authentication for the manager user pena.
-
-The public SSH key is stored in:
+Run on a whole group, with a root password or key prompt if needed:
 
 ```
-roles/users/files/pena_id_ed25519.pub
+ansible-playbook playbooks/bootstrap.yml --limit db --ask-pass
 ```
 
-Ansible adds this public key to the authorized_keys file of user pena. This allows the manager node (mgmt-01) to connect to managed servers using SSH key authentication instead of a password.
+### Hardening
 
-The private SSH key is stored on mgmt-01 and must not be added to the Git repository.
+Preview the SSH changes, then apply them:
 
-### Bootstrap Tasks
+```
+ansible-playbook playbooks/hardening.yml --check --diff
+ansible-playbook playbooks/hardening.yml
+```
 
-The bootstrap role performs the following tasks:
+Harden one host at a time:
 
-- Creates the manager user pena.
+```
+ansible-playbook playbooks/hardening.yml --limit bastion
+```
 
-- Allows pena to use sudo without a password.
+### Audit
 
-- Adds the public SSH key to pena's authorized SSH keys.
+Verify that all servers match the hardening requirements (the run fails on any mismatch):
 
-## Hardening
+```
+ansible-playbook playbooks/audit.yml
+```
 
-The hardening playbook will configure basic operating system and security settings.
+### mirriFeed deployment
 
-## Audit
+Deploy the whole stack (hosts file, database, backend, frontend):
 
-The audit playbook will check server security settings and help verify the hardening configuration.
+```
+ansible-playbook playbooks/mirrifeed.yml
+```
+
+Deploy only one host or part of the stack using limits and tags:
+
+```
+ansible-playbook playbooks/mirrifeed.yml --limit db-01 --tags db
+ansible-playbook playbooks/mirrifeed.yml --limit app-01 --tags build,service
+ansible-playbook playbooks/mirrifeed.yml --limit proxy-01
+```
+
+Deploy a specific release (pin a tag or commit SHA):
+
+```
+ansible-playbook playbooks/mirrifeed.yml -e mirrifeed_repo_version=v1.0.0
+```
+
+The `mirrifeed_hosts` role removes its `/etc/hosts` entries when `mirrifeed_hosts_state=absent` is set. The role has no tags and runs in the first play of `mirrifeed.yml`.
+
+### Useful options
+
+```
+ansible-playbook playbooks/<name>.yml --syntax-check   # validate YAML and structure
+ansible-playbook playbooks/<name>.yml --check --diff   # dry run with diffs
+ansible-playbook playbooks/<name>.yml --list-tasks     # show tasks and tags
+ansible-playbook playbooks/<name>.yml --list-hosts     # show targeted hosts
+ansible-playbook playbooks/<name>.yml -vv              # verbose output
+ANSIBLE_CONFIG=ansible-local.cfg ansible-playbook playbooks/audit.yml --ask-vault-pass
+```
