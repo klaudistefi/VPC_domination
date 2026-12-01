@@ -46,13 +46,22 @@ For setup instructions and further details about the Ansible, see the [infrastru
 
 ## Sources
 
+Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvelimet/ Read: 17.11.2026
+
+
 Ansible community documentation. Getting started with Ansible. https://docs.ansible.com/projects/ansible/latest/getting_started/index.html Read: 22.11.2026
 
 
 UpCloud. https://upcloud.com/products/cloud-servers/ Read: 22.11.2026
 
 
-Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvelimet/ Read: 24.11.2026
+UpCloud. Ansible with UpCloud. https://upcloud.com/docs/tooling/ansible-with-upcloud/ Read: 22.11.2026
+
+
+UpCloud. How to automate Cloud Server provisioning using Ansible. https://upcloud.com/resources/tutorials/automate-cloud-server-provisioning-ansible/ Read: 22.11.2026
+
+
+Geeksforgeeks. Introduction to Ansible. https://www.geeksforgeeks.org/devops/introduction-to-ansible-and-its-architecture-components/ Read: 24.11.2026
 
 
 Open-Source Infrastructure as Code. https://opentofu.org/ Read: 27.11.2026
