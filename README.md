@@ -51,7 +51,7 @@ This project, of course, had a few unexpected challenges. GitHub, servers, Linux
 
 Good luck!
 
-<img width="1232" height="1014" alt="image" src="https://github.com/user-attachments/assets/538385ae-f556-485b-8f6f-bbcf3e03ebdd" />
+![Unicorn Fighter](images/unicorn_fighter.png)
 
 
 ## Sources
