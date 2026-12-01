@@ -3,7 +3,7 @@
   hosts: all
   become: true
   vars:
-    ansible_user: root
+    ansible_user: root  # Assume there's no management user pena account created 
 
   roles:
     - users
