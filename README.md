@@ -40,7 +40,7 @@ For setup instructions and further details about the infrastructure, see the [in
 We used Ansible to manage and configure servers in UpCloud. The Ansible part of the project automates user configuration, applies SSH security settings and checks the server configuration. The playbooks are designed to be repeatable and idempotent. 
 
 
-For setup instructions and further details about the Ansible, see the [infrastructure documentation](https://github.com/klaudistefi/VPC_domination/blob/main/ansible/README.md).
+For setup instructions and further details about the Ansible, see the [infrastructure documentation](./ansible/README.md).
 
 
 
