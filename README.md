@@ -19,6 +19,7 @@ The project was tested and run on Linux Debian 13.3.0 and macOS
 
 VPC_domination is a server management mini-project for the Palvelinten Hallinta course. The project shows how cloud infrastructure can be created, configured, secured and managed. We used OpenTofu to create cloud infrastructure on UpCloud and Ansible to configure servers, manage user access, apply security settings and deploy the MirriFeed application.
 
+So to speak Ansible was the heart of the project, while OpenTofu and MirriFeed were necessary parts to make this work.
 
 ## How the project works
 
@@ -42,6 +43,15 @@ We used Ansible to manage and configure servers in UpCloud. The Ansible part of 
 
 For setup instructions and further details about the Ansible, see the [infrastructure documentation](./ansible/README.md).
 
+
+## Additionally 
+
+This project, of course, had a few unexpected challenges. GitHub, servers, Linux etc. occasionally had plans of its own. Repository access, codes, authentication and synchronizing changes took way longer than we ever expected and it affected our workflow. So, if you will face some challenges along the way, just take a deep breath, go for a walk, make a cup of something hot/cold to drink and get back on it. You can do this. 
+
+
+Good luck!
+
+<img width="1232" height="1014" alt="image" src="https://github.com/user-attachments/assets/538385ae-f556-485b-8f6f-bbcf3e03ebdd" />
 
 
 ## Sources
