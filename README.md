@@ -6,7 +6,23 @@ h6 Mini project for Tero Karvinen.
 
 *Your company servers in the cloud with infrastructure as a code way implemented. Why you should re-invent the wheel again?*
 
-Contributors: Jussi Sahlberg & Klaudija Majamäki
+## Contributors and system
+
+
+
+LICENSE: GNU General Public License v3.0
+
+The project was tested and run on Linux Debian 13.3.0 amd64 and macOS
+
+
+## Description
+
+
+
+## What will it do?
+
+
+
 
 ## Infra
 
@@ -18,13 +34,11 @@ For setup instructions and further details about the infrastructure, see the [in
 
 ## Ansible
 
-
-
-For setup instructions and further details about the infrastructure, see the [infrastructure documentation](https://github.com/klaudistefi/VPC_domination/blob/main/ansible/README.md).
-
+The Ansible 
 
 
 
+For setup instructions and further details about the Ansible, see the [infrastructure documentation](https://github.com/klaudistefi/VPC_domination/blob/main/ansible/README.md).
 
 
 
