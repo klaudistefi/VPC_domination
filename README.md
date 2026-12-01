@@ -8,7 +8,7 @@ h6 Mini project for Tero Karvinen.
 
 ## Contributors and system
 
-
+[Jussi Sahlberg](https://github.com/JSahlberg42) and [Klaudija Majamäki](https://github.com/klaudistefi)
 
 LICENSE: GNU General Public License v3.0
 
