@@ -297,3 +297,50 @@ upctl router list
 upctl network list
 ```
 
+## Usage of AI
+
+AI coding assistance was used for infrastructure design and implementation, OpenTofu migration planning, diagrams, and documentation. The AI worked as an assistant in the repository: it read files, proposed and made changes, and helped investigate command output. The human authors made the design decisions, reviewed the changes, and are responsible for running and applying infrastructure changes.
+
+### Harness
+
+- GitHub Copilot agent (Copilot CLI / Copilot SDK in VS Code), operating locally in the repository with file, search, shell, and `gh` tools.
+- Sessions were task-focused, and instructions were provided as chat prompts.
+- OpenTofu plans and applies were run by the authors. `UPCLOUD_TOKEN`, `TF_VAR_state_passphrase`, SSH private keys, and other secrets must be kept out of prompts and source control.
+
+### Models
+
+| Model | Used for |
+| --- | --- |
+| `gpt-6.1-terra` | OpenTofu infrastructure changes, including networks, firewalls, computes, and load balancer configuration |
+| `claude-opus-5.5` | OpenTofu migration planning and infrastructure diagram work |
+| `claude-sonnet-5.5` | Project presentation and documentation |
+| `gpt-6-luna` | Ansible inventory and SSH configuration questions related to the infrastructure |
+| `claude-haiku-4.5` | Small helper tasks in project sessions |
+
+### Example prompts
+
+Infrastructure design:
+
+```
+Add NAT GW named "nat-gw-fi-hel1" and attach it to "SDN Router".
+Add Load Balancer named "fi-hel1-lb1". Frontend is in Public network, listens TCP 22 port. Backend is bastion-01 compute and TCP port 22.
+Let's add firewall to "DB net". Rules:
+- Allow SSH from "DMZ net" and "MGMT net".
+- Allow Postgres and MySQL connections from "App net".
+- Allow all outbound connections.
+```
+
+Planning and documentation:
+
+```
+Create comprehensive plan move from terraform to opentofu in this project.
+Add to #README.md about topology. Include also image.
+Where I should store default SSH public keys for servers?
+```
+
+### Working practices
+
+- Keep AI changes scoped to the requested files and review the diff before committing.
+- Treat AI-generated infrastructure changes as proposals: inspect the plan and outputs before applying with OpenTofu.
+- Keep credentials in local environment variables or approved local secret storage. OpenTofu state and plans are encrypted; never commit their passphrase.
+
