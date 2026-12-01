@@ -1,6 +1,6 @@
-# ansible_user: pena
-# ansible_become: true
-# ansible_become_method: sudo
+ansible_user: pena
+ansible_become: true
+ansible_become_method: sudo
 
 mirrifeed_repo_url: "https://github.com/JSahlberg42/mirrifeed.git"
 mirrifeed_repo_version: "main" # Pin to a release tag or commit SHA in production
@@ -40,7 +40,3 @@ mirrifeed_upload_dir: "/var/lib/mirrifeed/uploads"
 mirrifeed_max_upload_mb: 10
 mirrifeed_image_max_dimension: 2000
 mirrifeed_db_sslmode: "require"
-
-# ansible_user: pena
-# ansible_become: true
-# ansible_become_method: sudo
