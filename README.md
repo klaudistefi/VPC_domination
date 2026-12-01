@@ -20,6 +20,8 @@ For setup instructions and further details about the infrastructure, see the [in
 
 
 
+For setup instructions and further details about the infrastructure, see the [infrastructure documentation](https://github.com/klaudistefi/VPC_domination/blob/main/ansible/README.md).
+
 
 
 
@@ -31,3 +33,6 @@ For setup instructions and further details about the infrastructure, see the [in
 ## Sources
 
 Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvelimet/ Read: 24.11.2026
+
+
+Ansible community documentation. Getting started with Ansible. https://docs.ansible.com/projects/ansible/latest/getting_started/index.html Read: 22.11.2026
