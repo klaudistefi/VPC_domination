@@ -20,7 +20,7 @@ The project was tested and run on Linux Debian 13.3.0 and macOS
 VPC_domination is a server management mini-project for the Palvelinten Hallinta course. The project shows how cloud infrastructure can be created, configured, secured and managed. We used OpenTofu to create cloud infrastructure on UpCloud and Ansible to configure servers, manage user access, apply security settings and deploy the MirriFeed application.
 
 
-### How the project works
+## How the project works
 
 - OpenTofu - infrastructure
 - Ansible - server configuration
@@ -48,6 +48,7 @@ For setup instructions and further details about the Ansible, see the [infrastru
 
 Ansible community documentation. Getting started with Ansible. https://docs.ansible.com/projects/ansible/latest/getting_started/index.html Read: 22.11.2026
 
+
 UpCloud. https://upcloud.com/products/cloud-servers/ Read: 22.11.2026
 
 
@@ -56,4 +57,19 @@ Karvinen, Tero 2026. Palvelinten Hallinta. https://terokarvinen.com/linux-palvel
 
 Open-Source Infrastructure as Code. https://opentofu.org/ Read: 27.11.2026
 
+
+SSH. https://wiki.debian.org/SSH Read: 27.11.2026
+
+
 DifitalOcean. What is a Cloud Audit? Understanding the Process and Benefits. https://www.digitalocean.com/resources/articles/cloud-audit Read: 27.11.2026
+
+
+SSH. sshd_config - How to Configure the OpenSSH Server? https://www.ssh.com/academy/ssh/sshd_config Read: 28.11.2026
+
+
+Ansible community documentation. ansible.builtin.assert module – Asserts given expressions are true. https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/assert_module.html Read: 28.11.2026
+
+
+
+
+
