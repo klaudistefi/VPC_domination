@@ -1,331 +1,1059 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VPC domination — managing servers with Ansible</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPC_domination / Ansible Presentation</title>
   <style>
-    :root { color-scheme: dark; font-family: "Segoe UI", Arial, sans-serif; background: #0a1021; color: #f4f6ff; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
-    .deck { position: relative; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); min-height: 440px; overflow: hidden; background: radial-gradient(circle at 90% 8%, #273567 0, transparent 37%), #0d152b; }
-    .slide { display: none; position: absolute; inset: 0; padding: 5.2% 7% 7%; flex-direction: column; }
-    .slide.active { display: flex; }
-    .eyebrow { color: #82e2d0; font-size: clamp(12px, 1.2vw, 18px); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-    h1, h2, p { margin: 0; }
-    h1 { margin-top: 3%; max-width: 860px; font-size: clamp(38px, 5.8vw, 88px); line-height: 1.02; letter-spacing: -.045em; }
-    h2 { margin-top: 1.3%; font-size: clamp(28px, 3.5vw, 54px); line-height: 1.08; letter-spacing: -.035em; }
-    .lead { max-width: 850px; margin-top: 2.8%; color: #c1cce3; font-size: clamp(17px, 2vw, 30px); line-height: 1.4; }
-    .highlight { color: #82e2d0; }
-    .small { font-size: clamp(13px, 1.3vw, 19px); line-height: 1.4; color: #b9c6df; }
-    .title-footer { margin-top: auto; font-size: clamp(15px, 1.45vw, 21px); color: #c1cce3; }
-    .content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 24px); min-height: 0; }
-    .grid { display: grid; gap: 16px; }
-    .three { grid-template-columns: repeat(3, 1fr); }
-    .two { grid-template-columns: repeat(2, 1fr); }
-    .four { grid-template-columns: repeat(4, 1fr); }
-    .step { display: flex; flex-direction: column; min-width: 0; }
-    .step p { margin-top: 10px; font-size: clamp(12px, 1.2vw, 18px); }
-    pre.cmd .code-accent { font-weight: 700; }
-    pre.cmd { padding: clamp(8px, .9vw, 14px); font-size: clamp(10px, 1vw, 15px); overflow-wrap: anywhere; }
-    .stack-list { display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); }
-    .stack-list .card p { font-size: clamp(13px, 1.3vw, 19px); }
-    .stack-list .card { padding: clamp(10px, 1.2vw, 20px); }
-    .stack-list .card .label { margin-bottom: 6px; }
-    .card { background: #182440; border: 1px solid #344565; border-radius: 14px; padding: clamp(14px, 1.7vw, 26px); }
-    .card h3 { margin: 0 0 10px; font-size: clamp(17px, 1.7vw, 26px); }
-    .card p, li { font-size: clamp(15px, 1.48vw, 22px); line-height: 1.4; color: #c7d2e8; }
-    .card .label { display: block; color: #82e2d0; font-size: clamp(11px, 1vw, 15px); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; margin-bottom: 10px; }
-    ul { padding-left: 1.2em; margin: 0; }
-    li + li { margin-top: .55em; }
-    .stack { display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); }
-    .row { display: grid; grid-template-columns: 17% 15% 1fr; align-items: center; column-gap: 2%; padding-block: clamp(10px, 1.6vw, 26px); }
-    .row .label, .row h3, .row p { margin: 0; }
-    .stack { gap: 0; }
-    .stack .row { border-radius: 0; margin-top: -1px; }
-    .stack .row:first-child { border-radius: 14px 14px 0 0; }
-    .stack .row:last-child { border-radius: 0 0 14px 14px; }
-    .row-app { border-color: #82e2d0; background: #192b40; z-index: 1; }
-    .row-focus { box-shadow: inset 4px 0 0 #82e2d0; }
-    .flow { display: flex; align-items: stretch; gap: 10px; }
-    .flow .card { flex: 1; min-width: 0; }
-    .arrow { align-self: center; color: #82e2d0; font-size: clamp(20px, 2.2vw, 32px); }
-    .edge { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr 1fr; gap: 8px; padding-inline: calc(clamp(10px, 1.2vw, 18px) + 1px); }
-    .edge-entry { grid-column: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-    .edge-entry .arrow { font-size: clamp(16px, 1.6vw, 24px); line-height: 1; }
-    .pill { padding: 6px 14px; border-radius: 14px; text-align: center; border: 1px solid #82e2d0; background: #192b40; font-size: clamp(12px, 1.2vw, 18px); color: #e5edf8; }
-    .vpc { border: 1px dashed #526482; border-radius: 14px; padding: clamp(10px, 1.2vw, 18px); }
-    .vpc-title { margin-bottom: 10px; color: #a7b6d2; font-size: clamp(10px, .95vw, 14px); letter-spacing: .08em; text-transform: uppercase; }
-    .nets { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr 1fr; gap: 8px; align-items: stretch; }
-    .nets > .arrow { font-size: clamp(16px, 1.6vw, 24px); }
-    .net { background: #121c36; border: 1px solid #344565; border-radius: 10px; padding: clamp(8px, .9vw, 14px); min-width: 0; }
-    .net-mgmt { margin-left: clamp(6px, 1.2vw, 18px); }
-    .net h4 { margin: 0; font-size: clamp(13px, 1.3vw, 20px); }
-    .cidr { display: block; margin-bottom: 4px; color: #a7b6d2; font: clamp(10px, .95vw, 14px) Consolas, "Liberation Mono", monospace; }
-    .srv { margin-top: 6px; padding: 6px 9px; border: 1px solid #344565; border-radius: 8px; background: #182440; }
-    .srv b, .srv small { display: block; }
-    .srv b { font-size: clamp(12px, 1.2vw, 18px); }
-    .srv small { color: #b9c6df; font-size: clamp(10px, .95vw, 14px); }
-    .srv.mf { border-color: #82e2d0; background: #173a45; }
-    .span-bar { grid-column: 1 / 6; border-bottom: 3px solid #82e2d0; padding-bottom: 4px; color: #82e2d0; font-size: clamp(11px, 1vw, 15px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
-    .callout { padding: 13px 18px; border-left: 4px solid #82e2d0; background: #192b40; color: #e5edf8; font-size: clamp(15px, 1.45vw, 22px); line-height: 1.35; }
-    code, pre { font-family: Consolas, "Liberation Mono", monospace; }
-    pre { margin: 0; padding: clamp(14px, 1.5vw, 22px); border-radius: 12px; background: #080e1d; border: 1px solid #344565; color: #e4ecfc; white-space: pre-wrap; overflow-wrap: anywhere; font-size: clamp(12px, 1.35vw, 20px); line-height: 1.5; }
-    .tag { display: block; margin-bottom: 4px; color: #82e2d0; font-size: clamp(10px, .95vw, 14px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-    .pb-top { padding: clamp(6px, 1vw, 14px) 16px; border: 1px solid #82e2d0; border-radius: 10px; background: #192b40; text-align: center; font-size: clamp(13px, 1.35vw, 20px); color: #e5edf8; }
-    .pb-top .tag { display: inline; margin: 0 10px 0 0; }
-    .plays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: -4px; }
-    .play { display: flex; flex-direction: column; min-width: 0; }
-    .down { text-align: center; color: #82e2d0; font-size: clamp(14px, 1.4vw, 22px); line-height: 1.1; }
-    .role { padding: clamp(6px, 1vw, 14px); border: 1px solid #82e2d0; border-radius: 10px; background: #173a45; }
-    .role code { font-size: clamp(12px, 1.3vw, 19px); font-weight: 700; color: #f4f6ff; overflow-wrap: anywhere; }
-    .tasks { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: clamp(6px, .9vw, 12px); border: 1px solid #344565; border-radius: 10px; background: #121c36; }
-    .tasks .tag { color: #a7b6d2; }
-    .task { padding: clamp(3px, .35vw, 5px) 8px; border: 1px solid #344565; border-radius: 6px; background: #182440; color: #c7d2e8; font-size: clamp(10px, 1.05vw, 16px); line-height: 1.3; }
-    .task code { font-size: .92em; color: #e4ecfc; }
-    .code-accent { color: #82e2d0; }
-    a { color: #82e2d0; }
-    .controls { position: absolute; bottom: 3%; left: 7%; right: 7%; display: flex; justify-content: space-between; align-items: center; color: #a7b6d2; font-size: clamp(11px, 1vw, 15px); }
-    .controls div { display: flex; align-items: center; gap: 12px; }
-    button { border: 1px solid #526482; background: #182440; color: white; border-radius: 6px; padding: 5px 12px; cursor: pointer; font: inherit; }
-    button:disabled { opacity: .4; cursor: default; }
-    .progress { position: absolute; bottom: 0; left: 0; height: 4px; background: #82e2d0; transition: width .2s; }
-    @media (max-width: 700px), (max-height: 500px) {
-      body { display: block; }
-      .deck { width: 100%; height: auto; min-height: 100vh; overflow: visible; }
-      .slide { position: relative; min-height: 100vh; padding: 30px 24px 80px; }
-      .content { justify-content: flex-start; margin-top: 25px; }
-      .three, .two, .four { grid-template-columns: 1fr; }
-      .row { grid-template-columns: 1fr; row-gap: 6px; }
-      .flow { flex-direction: column; }
-      .arrow { transform: rotate(90deg); }
-      .edge { grid-template-columns: 1fr; }
-      .edge-entry { grid-column: auto; }
-      .nets { grid-template-columns: 1fr; }
-      .plays { grid-template-columns: 1fr; margin-top: 0; }
-      .net-mgmt { margin-left: 0; }
-      .span-bar { grid-column: auto; }
-      .edge-entry .arrow { transform: none; }
-      .controls { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 24px; background: #0d152b; z-index: 1; }
-      .progress { position: fixed; z-index: 2; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --surface: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0d9488;
+      --chart-3: #7c3aed;
+      --chart-4: #ea580c;
+      --chart-5: #db2777;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --surface: #0f172a;
+        --border: #334155;
+        --card-border: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #60a5fa;
+        --primary-fg: #0b1120;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #2dd4bf;
+        --chart-3: #a78bfa;
+        --chart-4: #fb923c;
+        --chart-5: #f472b6;
+        --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface: #0f172a;
+      --border: #334155;
+      --card-border: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-fg: #0b1120;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #2dd4bf;
+      --chart-3: #a78bfa;
+      --chart-4: #fb923c;
+      --chart-5: #f472b6;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Header & Footer */
+    #deck-header, #deck-footer {
+      flex-shrink: 0;
+      height: 48px;
+      padding: 0 16px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #deck-header { border-bottom: 1px solid var(--border); }
+    #deck-footer { border-top: 1px solid var(--border); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .badge-iac {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .brand-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    /* Stage & Slides */
+    #stage {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      user-select: text;
+    }
+
+    .deck-wrap {
+      width: 100%;
+      max-width: 1120px;
+      height: 100%;
+      max-height: 700px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 34px;
+      box-shadow: var(--shadow);
+      animation: fadeSlide 0.16s ease-out;
+    }
+    .slide.active { display: flex; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 2px 0 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .slide-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .panel-warn {
+      background: var(--surface);
+      border: 1px solid var(--warning);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-12 { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+
+    @media (max-width: 860px) {
+      .grid-2, .grid-3, .grid-5, .grid-12 { grid-template-columns: 1fr; }
+      .slide { padding: 18px 20px; }
+      .brand-sub { display: none; }
+    }
+
+    .stat-val { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .c1 { color: var(--chart-1); }
+    .c2 { color: var(--chart-2); }
+    .c3 { color: var(--chart-3); }
+    .c4 { color: var(--chart-4); }
+    .c5 { color: var(--chart-5); }
+    .ok { color: var(--success); }
+    .warn { color: var(--warning); }
+    .err { color: var(--error); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+    th {
+      padding: 8px 10px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--card-border);
+    }
+    td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    ul.clean {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    ul.clean li + li { margin-top: 3px; }
+
+    .topo-node { cursor: pointer; transition: opacity 0.12s ease; }
+    .topo-node:hover { opacity: 0.85; }
+    .topo-node:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+    /* Progress bar */
+    .progress-wrap {
+      flex: 1;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.18s ease;
+    }
+    .counter {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Speaker Notes Drawer */
+    #notes-drawer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px 20px;
+      display: none;
+      max-height: 28vh;
+      overflow-y: auto;
+    }
+    #notes-drawer.open { display: block; }
+    .notes-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 14px;
+    }
+
+    /* Overview Modal */
+    #overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      padding: 24px;
+      overflow: auto;
+    }
+    #overview-modal.open { display: block; }
+    .overview-wrap { max-width: 980px; margin: 0 auto; }
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .overview-card {
+      text-align: left;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .overview-card:hover { border-color: var(--primary); }
+
+    .ansible-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ansible-step {
+      position: relative;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--primary);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .ansible-step h3 { margin: 0 0 6px; font-size: 15px; }
+    .ansible-step p { margin: 0; color: var(--muted); font-size: 13px; }
+    .ansible-map {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .ansible-map .panel { border-top: 3px solid var(--primary); }
+    .ansible-map .map-title { font-weight: 700; margin-bottom: 5px; }
+    .side-note {
+      border-left: 3px solid var(--border);
+      padding-left: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .ansible-flow, .ansible-map { grid-template-columns: 1fr 1fr; }
+    }
+
     @media print {
-      @page { size: 16in 9in; margin: 0; }
-      html, body { display: block; background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      .deck { width: auto; height: auto; overflow: visible; background: none; }
-      .slide, .slide.active { display: flex; position: relative; width: 16in; height: 9in; min-height: 0; padding: .65in 1.05in .9in; background: radial-gradient(circle at 90% 8%, #273567 0, transparent 37%), #0d152b; break-after: page; }
-      .slide:last-of-type { break-after: auto; }
-      .controls, .progress { display: none; }
-      h1 { font-size: 80px; } h2 { font-size: 48px; }
-      .card p, li, .callout { font-size: 21px; }
-      .card h3 { font-size: 24px; } .small { font-size: 18px; } pre { font-size: 19px; }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #deck-header, #deck-footer, #notes-drawer, #overview-modal {
+        display: none !important;
+      }
+      #stage {
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      .deck-wrap { max-height: none !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 92vh;
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        margin-bottom: 16px;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
     }
   </style>
 </head>
 <body>
-<main class="deck" aria-label="Presentation">
-  <section class="slide active" aria-label="Slide 1 of 7">
-    <div class="eyebrow">Haaga-Helia · server management mini project</div>
-    <h1>One playbook.<br><span class="highlight">Multiple servers.</span></h1>
-    <p class="lead">Managing a cloud-hosted application with Ansible</p>
-    <p class="title-footer">Klaudija Majamäki &amp; Jussi Sahlberg<br><span class="small">VPC domination · 7 minutes</span></p>
-  </section>
 
-  <section class="slide" aria-label="Slide 2 of 7">
-    <div class="eyebrow">01 / The idea</div>
-    <h2>Different tools, different jobs</h2>
-    <div class="content">
-      <div class="stack">
-        <div class="card row row-app"><span class="label">The application</span><h3>MirriFeed</h3><p>The app we manage: Node.js backend, Nginx frontend, PostgreSQL database.</p></div>
-        <div class="card row row-focus"><span class="label">Main focus</span><h3>Ansible</h3><p>Configures the operating systems and deploys MirriFeed across the servers.</p></div>
-        <div class="card row"><span class="label">Infrastructure</span><h3>OpenTofu</h3><p>Defines cloud resources as code: compute, networking and firewall rules.</p></div>
-        <div class="card row"><span class="label">Cloud provider</span><h3>UpCloud</h3><p>Provides the servers, private networks and load balancer in Helsinki.</p></div>
-      </div>
-      <div class="callout">OpenTofu creates the infrastructure. <strong>Ansible configures what runs on it.</strong></div>
+  <!-- Top Navigation Bar -->
+  <header id="deck-header">
+    <div class="brand">
+      <span class="badge-iac">Ansible</span>
+      <span class="brand-title">VPC_domination / server management</span>
+      <span class="brand-sub">· UpCloud is the platform</span>
     </div>
-  </section>
 
-  <section class="slide" aria-label="Slide 3 of 7">
-    <div class="eyebrow">02 / The application</div>
-    <h2>MirriFeed spans three UpCloud networks</h2>
-    <div class="content">
-      <div class="edge">
-        <div class="edge-entry"><span class="pill">Internet → Load balancer :80 :443</span><span class="arrow" aria-hidden="true">↓</span></div>
-      </div>
-      <div class="vpc">
-        <div class="vpc-title">UpCloud fi-hel1 · private SDN router + NAT gateway</div>
-        <div class="nets">
-          <div class="net"><h4>DMZ net</h4><span class="cidr">10.0.0.0/24</span>
-            <div class="srv mf"><b>proxy-01</b><small>Frontend · Nginx</small></div>
-            <div class="srv"><b>bastion-01</b><small>SSH entry point</small></div>
-          </div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="net"><h4>App net</h4><span class="cidr">10.0.3.0/24</span>
-            <div class="srv mf"><b>app-01</b><small>Backend · Node.js :3000</small></div>
-          </div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="net"><h4>DB net</h4><span class="cidr">10.0.2.0/24</span>
-            <div class="srv mf"><b>db-01</b><small>PostgreSQL</small></div>
-          </div>
-          <div class="net net-mgmt"><h4>MGMT net</h4><span class="cidr">10.0.1.0/24</span>
-            <div class="srv"><b>mgmt-01</b><small>Management</small></div>
-            <div class="srv"><b>mon-01</b><small>Monitoring</small></div>
-          </div>
-          <div class="span-bar"><span>MirriFeed: three roles on three networks</span></div>
-        </div>
-      </div>
-      <p class="small">Application: <a href="http://mirrifeed.apinalauma.fi">mirrifeed.apinalauma.fi</a> · <span class="highlight">Teal</span> = MirriFeed servers managed by the playbook.</p>
+    <div class="toolbar">
+      <button id="btn-theme" type="button" class="btn" title="Toggle Light/Dark Theme">Theme</button>
+      <button id="btn-overview" type="button" class="btn" title="Slide Overview (G)">Grid <kbd>G</kbd></button>
+      <button id="btn-notes" type="button" class="btn" title="Toggle Speaker Notes (N)">Notes <kbd>N</kbd></button>
+      <button id="btn-print" type="button" class="btn" title="Print / Save as PDF">Print / PDF</button>
     </div>
-  </section>
+  </header>
 
-  <section class="slide" aria-label="Slide 4 of 7">
-    <div class="eyebrow">03 / Ansible inventory</div>
-    <h2>Find the right machines</h2>
-    <div class="content">
-      <div class="grid two">
-        <div class="card">
-          <h3>Dynamic inventory</h3>
-          <ul><li>UpCloud plugin discovers started servers in <code>fi-hel1</code>.</li><li>Role labels create groups such as <code>app</code> and <code>db</code>.</li><li>SSH connects to private hosts through the bastion.</li></ul>
+  <!-- Main Stage -->
+  <main id="stage">
+    <div class="deck-wrap">
+
+      <!-- SLIDE 1: Title -->
+      <section class="slide active"
+        aria-label="Slide 1"
+        data-title="Server management with Ansible"
+        data-notes="Open with the project goal: use Ansible to manage a small fleet consistently, from initial access and SSH security to deploying an application. OpenTofu creates the cloud hosts; Ansible is the main focus of this presentation.">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span class="pill">Haaga-Helia · Palvelinten Hallinta · Mini Project</span>
+          <span class="mono" style="font-size:12px; color:var(--muted);">ansible/ · Debian 13 · fi-hel1</span>
         </div>
-        <div>
-          <pre><span class="code-accent">plugin:</span> upcloud.cloud.servers
-<span class="code-accent">states:</span> [started]
-<span class="code-accent">connect_with:</span> private_ipv4
-<span class="code-accent">groups:</span>
+
+        <div style="margin:auto 0; padding:16px 0;">
+          <div class="eyebrow">Server management with Ansible</div>
+          <h1>One inventory.<br />Repeatable server management.</h1>
+          <p style="font-size:18px; color:var(--muted); max-width:740px; margin:0 0 22px;">
+            We use <strong style="color:var(--fg);">Ansible</strong> to prepare hosts, enforce secure SSH settings, check for drift, and deploy a real application. OpenTofu provides the cloud foundation; mirriFeed is our deployment workload.
+          </p>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="stat-val mono c1">4</div>
+              <div class="stat-lbl">Playbooks</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c2">8</div>
+              <div class="stat-lbl">Reusable roles</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c3">6</div>
+              <div class="stat-lbl">Inventory groups</div>
+            </div>
+            <div class="panel">
+              <div class="stat-val mono c4">7</div>
+              <div class="stat-lbl">Managed hosts</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <div>Contributors: <strong style="color:var(--fg);">Klaudija Majamäki</strong> &amp; <strong style="color:var(--fg);">Jussi Sahlberg</strong></div>
+          <div><kbd>←</kbd> <kbd>→</kbd> Navigate · <kbd>N</kbd> Notes · <kbd>G</kbd> Grid</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Inventory and lifecycle -->
+      <section class="slide"
+        aria-label="Slide 2"
+        data-title="Inventory and the Ansible lifecycle"
+        data-notes="Ansible's dynamic inventory discovers started UpCloud servers and groups them using role labels. The project keeps discovery separate from play selection: bootstrap, hardening, and audit target all hosts; the mirriFeed deployment selects proxy-01, app-01, and db-01. Walk through the recommended order and explain why bootstrap comes first.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">01 · Discover &amp; manage</div>
+            <h2>One inventory, a clear server lifecycle</h2>
+          </div>
+          <span class="tag mono">ansible/upcloud.yml</span>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0; padding:12px 0; align-items:stretch;">
+          <div class="panel">
+            <div class="eyebrow" style="margin-bottom:8px;">Dynamic inventory</div>
+            <p style="margin:0 0 10px; color:var(--muted);">The UpCloud plugin finds started servers in Helsinki, uses hostnames as Ansible connection targets, and builds groups from each host's <span class="mono">role=…</span> label.</p>
+            <pre class="mono">plugin: upcloud.cloud.servers
+zones: [fi-hel1]
+states: [started]
+connect_with: private_ipv4
+compose:
+  ansible_host: hostname
+groups:
+  db: "'role=db' in labels"
+  mgmt: "'role=mgmt' in labels"
+  proxy: "'role=proxy' in labels"
+  bastion: "'role=bastion' in labels"
   app: "'role=app' in labels"
-  db: "'role=db' in labels"</pre>
-          <p class="small" style="margin-top: 12px">Excerpt from <code>ansible/upcloud.yml</code>; network and connection settings omitted.</p>
+  mon: "'role=mon' in labels"</pre>
+            <div style="margin-top:10px;"><code class="mono">ansible-inventory --graph</code></div>
+          </div>
+          <div>
+            <div class="eyebrow" style="margin:0 0 8px 2px;">Recommended order</div>
+            <div class="ansible-flow" style="grid-template-columns:1fr 1fr;">
+              <div class="ansible-step">
+                <h3><span class="c1">01</span> Bootstrap</h3>
+                <p>Create <span class="mono">pena</span>, configure sudo and install essentials.</p>
+              </div>
+              <div class="ansible-step">
+                <h3><span class="c2">02</span> Harden</h3>
+                <p>Enforce SSH key-only access; validate before restart.</p>
+              </div>
+              <div class="ansible-step">
+                <h3><span class="c3">03</span> Audit</h3>
+                <p>Assert the effective security settings on hosts.</p>
+              </div>
+              <div class="ansible-step">
+                <h3><span class="c4">04</span> Deploy</h3>
+                <p>Configure the database, backend and frontend roles.</p>
+              </div>
+            </div>
+            <p class="side-note" style="margin:10px 0 0;">Bootstrap runs as root before hardening disables root SSH login. App deployment targets only <span class="mono">db-01</span>, <span class="mono">app-01</span> and <span class="mono">proxy-01</span>.</p>
+          </div>
         </div>
-      </div>
-      <div class="callout">Inventory describes <strong>where</strong>; playbooks describe <strong>what</strong>.</div>
-    </div>
-  </section>
+        <div class="slide-foot">
+          <span>Inventory discovery is separate from playbook host selection.</span>
+          <span><span class="mono">ansible/</span> · Dynamic inventory + reusable automation</span>
+        </div>
+      </section>
 
-  <section class="slide" aria-label="Slide 5 of 7">
-    <div class="eyebrow">04 / Plays and roles</div>
-    <h2>One playbook, four plays, many tasks</h2>
-    <div class="content">
-      <div class="pb-top"><span class="tag">Playbook</span><code>playbooks/mirrifeed.yml</code> · one run, plays execute in order</div>
-      <div class="plays">
-        <div class="play">
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="role"><span class="tag">Play 1 · proxy-01, app-01, db-01</span><code>mirrifeed_hosts</code></div>
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="tasks"><span class="tag">Tasks</span>
-            <div class="task">Add internal SDN hostnames to <code>/etc/hosts</code></div>
+      <!-- SLIDE 3: Supporting infrastructure context -->
+      <section class="slide"
+        aria-label="Slide 3"
+        data-title="The hosts Ansible manages"
+        data-notes="This is context, not the main topic: OpenTofu creates the private network and VMs, then Ansible configures them. The application deployment uses proxy-01, app-01 and db-01. Click nodes to inspect the network; the two app hosts exist, but the mirriFeed playbook currently deploys to app-01 only.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">02 · Supporting context</div>
+            <h2>Ansible configures hosts inside this private VPC</h2>
           </div>
+          <span class="tag">OpenTofu creates · Ansible configures</span>
         </div>
-        <div class="play">
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="role"><span class="tag">Play 2 · db-01</span><code>mirrifeed_db</code></div>
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="tasks"><span class="tag">Tasks</span>
-            <div class="task">Install PostgreSQL</div>
-            <div class="task">Configure listen address, SSL, <code>pg_hba</code></div>
-            <div class="task">Bootstrap role and database</div>
-          </div>
-        </div>
-        <div class="play">
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="role"><span class="tag">Play 3 · app-01</span><code>mirrifeed_backend</code></div>
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="tasks"><span class="tag">Tasks</span>
-            <div class="task">Install Node.js 22 LTS</div>
-            <div class="task">Clone, build, render <code>.env</code></div>
-            <div class="task">Run migrations</div>
-            <div class="task">Start systemd service, check health</div>
-          </div>
-        </div>
-        <div class="play">
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="role"><span class="tag">Play 4 · proxy-01</span><code>mirrifeed_frontend</code></div>
-          <span class="down" aria-hidden="true">↓</span>
-          <div class="tasks"><span class="tag">Tasks</span>
-            <div class="task">Install Nginx, Certbot, Node.js</div>
-            <div class="task">Clone and build the SPA</div>
-            <div class="task">Sync build to web root</div>
-            <div class="task">Issue Let's Encrypt certificate</div>
-            <div class="task">Render HTTPS config, reload Nginx</div>
-          </div>
-        </div>
-      </div>
-      <p class="small">Condensed from <code>ansible/playbooks/mirrifeed.yml</code> and the role task files.</p>
-    </div>
-  </section>
 
-  <section class="slide" aria-label="Slide 6 of 7">
-    <div class="eyebrow">05 / Live demo</div>
-    <h2>What happens in the demo</h2>
-    <div class="content">
-      <div class="grid four">
-        <div class="card step"><span class="label">Step 1 · Inventory</span><pre class="cmd">ansible-inventory --graph</pre><p>Ansible asks UpCloud for the started servers and groups them by role label.</p></div>
-        <div class="card step"><span class="label">Step 2 · Syntax check</span><pre class="cmd">ansible-playbook \
-  playbooks/mirrifeed.yml \
-  <span class="code-accent">--syntax-check</span></pre><p>Parses the playbook only; plays and roles resolve. No server is contacted.</p></div>
-        <div class="card step"><span class="label">Step 3 · Dry run</span><pre class="cmd">ansible-playbook \
-  playbooks/mirrifeed.yml \
-  <span class="code-accent">--check</span></pre><p>Dry run: reports <code>ok</code>, <code>changed</code> or <code>failed</code> per play without applying.</p></div>
-        <div class="card step"><span class="label">Step 4 · Result</span><pre class="cmd">mirrifeed.apinalauma.fi</pre><p>The application the playbook configured: <a href="http://mirrifeed.apinalauma.fi">open MirriFeed</a>.</p></div>
-      </div>
-      <div class="callout">Run from <code>ansible/</code> with UpCloud, SSH (via bastion) and Vault access. Check mode is a preview, not a guarantee; we don't apply changes live.</div>
-    </div>
-  </section>
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:10px; padding:8px 0;">
+          <div class="panel" style="padding:8px; overflow-x:auto;">
+            <svg viewBox="0 0 920 326" style="width:100%; height:auto; max-height:310px; display:block;" role="img" aria-label="VPC_domination Infrastructure Topology">
+              <rect x="12" y="40" width="896" height="278" rx="10" fill="none" stroke="var(--border)" stroke-dasharray="6 4" stroke-width="1.5"/>
+              <text x="26" y="59" fill="var(--muted)" font-size="11" font-weight="700" class="mono">ZONE: fi-hel1</text>
 
-  <section class="slide" aria-label="Slide 7 of 7">
-    <div class="eyebrow">06 / Backup</div>
-    <h2>If the live demo fails</h2>
-    <div class="content">
-      <div class="grid two">
-        <div class="stack-list">
-          <div class="card"><span class="label">1 · Show the result</span><p>Open <a href="http://mirrifeed.apinalauma.fi">mirrifeed.apinalauma.fi</a> if the app is up.</p></div>
-          <div class="card"><span class="label">2 · Play the recording</span><p>Use the captured run or screen recording prepared before the session.</p></div>
-          <div class="card"><span class="label">3 · Walk the repository</span><p><code>ansible/upcloud.yml</code> → <code>playbooks/mirrifeed.yml</code> → <code>roles/</code> · <a href="https://github.com/klaudistefi/VPC_domination">GitHub</a></p></div>
+              <g class="topo-node" data-node="internet">
+                <rect x="295" y="4" width="140" height="28" rx="14" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="365" y="22" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="600">Internet (IPv4)</text>
+              </g>
+
+              <line x1="330" y1="32" x2="170" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="400" y1="32" x2="525" y2="70" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <g class="topo-node" data-node="lb">
+                <rect x="82" y="70" width="176" height="44" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+                <text x="170" y="90" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700" class="mono">fi-hel1-lb1</text>
+                <text x="170" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">Essentials LB · TCP 22, 80, 443</text>
+              </g>
+
+              <g class="topo-node" data-node="nat">
+                <rect x="437" y="70" width="176" height="44" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
+                <text x="525" y="90" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700" class="mono">nat-gw-fi-hel1</text>
+                <text x="525" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">Essentials NAT · Outbound Egress</text>
+              </g>
+
+              <line x1="525" y1="114" x2="525" y2="140" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <g class="topo-node" data-node="router">
+                <rect x="445" y="140" width="160" height="36" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+                <text x="525" y="162" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">SDN Router</text>
+              </g>
+
+              <line x1="150" y1="190" x2="800" y2="190" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="525" y1="176" x2="525" y2="190" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="150" y1="190" x2="150" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="365" y1="190" x2="365" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="585" y1="190" x2="585" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+              <line x1="800" y1="190" x2="800" y2="206" stroke="var(--muted)" stroke-width="1.5"/>
+
+              <line x1="125" y1="114" x2="90" y2="236" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="72" y="166" fill="var(--chart-3)" font-size="10" font-weight="600" class="mono">TCP 22</text>
+              <line x1="185" y1="114" x2="195" y2="236" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="195" y="166" fill="var(--chart-3)" font-size="10" font-weight="600" class="mono">TCP 80, 443</text>
+
+              <!-- DMZ -->
+              <g class="topo-node" data-node="dmz">
+                <rect x="30" y="206" width="220" height="100" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.5"/>
+                <text x="140" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">DMZ net · <tspan class="mono">10.0.0.0/24</tspan></text>
+                <rect x="44" y="236" width="90" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="89" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">bastion-01</text>
+                <text x="89" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · SSH Jump</text>
+                <rect x="146" y="236" width="90" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="191" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">proxy-01</text>
+                <text x="191" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · TLS Pass</text>
+              </g>
+
+              <!-- MGMT -->
+              <g class="topo-node" data-node="mgmt">
+                <rect x="265" y="206" width="205" height="100" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5"/>
+                <text x="367" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">MGMT net · <tspan class="mono">10.0.1.0/24</tspan></text>
+                <rect x="278" y="236" width="84" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="320" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">mgmt-01</text>
+                <text x="320" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · Control</text>
+                <rect x="373" y="236" width="84" height="56" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+                <text x="415" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">mon-01</text>
+                <text x="415" y="278" text-anchor="middle" fill="var(--chart-5)" font-size="9">Premium · Monitor</text>
+              </g>
+
+              <!-- DB -->
+              <g class="topo-node" data-node="db">
+                <rect x="485" y="206" width="185" height="100" rx="8" fill="var(--card)" stroke="var(--chart-5)" stroke-width="1.5"/>
+                <text x="577" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">DB net · <tspan class="mono">10.0.2.0/24</tspan></text>
+                <rect x="520" y="236" width="115" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="577" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">db-01</text>
+                <text x="577" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · FW: db-servers</text>
+              </g>
+
+              <!-- App -->
+              <g class="topo-node" data-node="app">
+                <rect x="685" y="206" width="210" height="100" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.5"/>
+                <text x="790" y="225" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700">App net · <tspan class="mono">10.0.3.0/24</tspan></text>
+                <rect x="698" y="236" width="88" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="742" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">app-01</text>
+                <text x="742" y="278" text-anchor="middle" fill="var(--muted)" font-size="9">Starter · FW: app</text>
+                <rect x="795" y="236" width="88" height="56" rx="6" fill="var(--surface)" stroke="var(--warning)"/>
+                <text x="839" y="260" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="600" class="mono">app-02</text>
+                <text x="839" y="278" text-anchor="middle" fill="var(--chart-5)" font-size="9">Premium · FW: app</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="topo-inspector" class="panel" style="padding:8px 14px; font-size:12px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div><strong style="color:var(--primary);">Tip:</strong> Click a node to inspect the network context for Ansible's targets.</div>
+            <span class="mono" style="color:var(--muted);">network.tf · locals.tf</span>
+          </div>
+
+          <div class="grid-3" style="font-size:12px;">
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="c1">Platform:</strong> OpenTofu provisions the private VPC, seven Debian hosts and their network access. No VM has a public IP.
+            </div>
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="c3">Application path:</strong> Public traffic reaches <span class="mono">proxy-01</span>, then the backend on <span class="mono">app-01</span>, then PostgreSQL on <span class="mono">db-01</span>.
+            </div>
+            <div class="panel" style="padding:11px 12px;">
+              <strong class="warn">Ansible scope:</strong> Bootstrap, hardening and audit target all inventory hosts; the app playbook targets the three application hosts only.
+            </div>
+          </div>
         </div>
-        <div>
-          <pre><span class="code-accent">PLAY RECAP</span>
-app-01   : ok=&lt;n&gt; changed=&lt;n&gt; failed=0
-db-01    : ok=&lt;n&gt; changed=&lt;n&gt; failed=0
-proxy-01 : ok=&lt;n&gt; changed=&lt;n&gt; failed=0</pre>
-          <p class="small" style="margin-top: 10px">Shape of a successful run's summary; the counts are placeholders, not captured output.</p>
+      </section>
+
+      <!-- SLIDE 4: Idempotence and security -->
+      <section class="slide"
+        aria-label="Slide 4"
+        data-title="Safer, repeatable changes"
+        data-notes="Explain how Ansible makes security changes repeatable and checkable. Bootstrap creates pena before hardening. The hardening role first verifies passwordless sudo, writes an SSH drop-in, validates with sshd -t, then uses a handler to restart SSH only if the file changed. The audit role reads effective settings via sshd -T and asserts them, so drift makes the run fail. Idempotence means a second run should report no changes when the system already matches the declared state.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">03 · Security &amp; repeatability</div>
+            <h2>Make the desired state explicit—and verify it</h2>
+          </div>
+          <span class="tag mono">bootstrap → hardening → audit</span>
         </div>
-      </div>
-      <div class="callout">Explain what the output would show; don't claim a result we haven't observed.</div>
+
+        <div style="margin:auto 0; padding:10px 0; display:flex; flex-direction:column; gap:14px;">
+          <div class="ansible-map">
+            <div class="panel">
+              <div class="map-title c1">Playbook</div>
+              <div class="mono">hardening.yml</div>
+              <div style="color:var(--muted); margin-top:5px;">Selects <span class="mono">all</span> hosts and enables privilege escalation.</div>
+            </div>
+            <div class="panel">
+              <div class="map-title c2">Role</div>
+              <div class="mono">hardening</div>
+              <div style="color:var(--muted); margin-top:5px;">Groups related security tasks and its SSH restart handler.</div>
+            </div>
+            <div class="panel">
+              <div class="map-title c3">Tasks</div>
+              <div class="mono">preflight → configure → validate</div>
+              <div style="color:var(--muted); margin-top:5px;">Check sudo, write policy, then run <span class="mono">sshd -t</span>.</div>
+            </div>
+            <div class="panel">
+              <div class="map-title c4">Handler + audit</div>
+              <div class="mono">Restart SSH · assert</div>
+              <div style="color:var(--muted); margin-top:5px;">Restart only on change; audit effective settings with <span class="mono">sshd -T</span>.</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="panel">
+              <div class="eyebrow c1">Safe access transition</div>
+              <p style="margin:6px 0 0; color:var(--muted);">Bootstrap creates <span class="mono">pena</span>, passwordless sudo and an authorized key. It must run before root SSH is disabled.</p>
+            </div>
+            <div class="panel">
+              <div class="eyebrow c2">Validated configuration</div>
+              <p style="margin:6px 0 0; color:var(--muted);">SSH hardening disables root and password login, then validates the config before a notified service restart.</p>
+            </div>
+            <div class="panel">
+              <div class="eyebrow c3">A check that can fail</div>
+              <p style="margin:6px 0 0; color:var(--muted);">The audit play asserts effective settings. A mismatch fails visibly instead of silently passing.</p>
+            </div>
+          </div>
+          <div class="panel" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <strong>Roles keep automation reusable; tasks do the work, templates render configuration, and handlers react to changes.</strong>
+            <span class="mono" style="color:var(--muted);">users · common · hardening · audit</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Application deployment -->
+      <section class="slide"
+        aria-label="Slide 5"
+        data-title="Deploy a real application"
+        data-notes="Use mirriFeed as the concrete application workload, not the presentation's main subject. Walk from database to backend to frontend, noting that the playbook is split into plays with explicit hosts and roles. Show safe inspection commands before any run; --check is not a full simulation, especially for builds and first deployments. Never display decrypted Vault values, then transition to how AI supported the project.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">04 · Real-world workload</div>
+            <h2>One deployment playbook, roles per service</h2>
+          </div>
+          <span class="tag mono">playbooks/mirrifeed.yml</span>
+        </div>
+
+        <div style="margin:auto 0; padding:10px 0; display:flex; flex-direction:column; gap:12px;">
+          <div class="ansible-flow">
+            <div class="ansible-step">
+              <h3><span class="c1">01</span> Host entries</h3>
+              <p><span class="mono">proxy-01 · app-01 · db-01</span><br /><span class="mono">mirrifeed_hosts</span> keeps private names consistent.</p>
+            </div>
+            <div class="ansible-step">
+              <h3><span class="c2">02</span> Database</h3>
+              <p><span class="mono">db-01 → mirrifeed_db</span><br />Install and configure PostgreSQL; bootstrap schema.</p>
+            </div>
+            <div class="ansible-step">
+              <h3><span class="c3">03</span> Backend</h3>
+              <p><span class="mono">app-01 → mirrifeed_backend</span><br />Build Node.js service, migrate DB, manage systemd.</p>
+            </div>
+            <div class="ansible-step">
+              <h3><span class="c4">04</span> Frontend</h3>
+              <p><span class="mono">proxy-01 → mirrifeed_frontend</span><br />Build SPA, configure Nginx and TLS.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="eyebrow" style="margin-bottom:8px;">Inspect before applying</div>
+              <pre class="mono">cd ansible
+ansible-inventory --graph
+ansible-playbook playbooks/mirrifeed.yml --syntax-check
+ansible-playbook playbooks/mirrifeed.yml --check --diff</pre>
+              <p style="margin:8px 0 0; color:var(--muted);">Check mode is a useful preview, not a complete simulation of builds or first deployments.</p>
+            </div>
+            <div class="panel">
+              <div class="eyebrow c3" style="margin-bottom:8px;">Secrets &amp; controlled changes</div>
+              <ul class="clean" style="color:var(--muted);">
+                <li>• Vault encrypts database and JWT secrets.</li>
+                <li>• Sensitive environment rendering uses <span class="mono">no_log</span>.</li>
+                <li>• Use <span class="mono">--limit</span> and tags to narrow a run.</li>
+                <li>• Pin a release with <span class="mono">-e mirrifeed_repo_version=v1.0.0</span>.</li>
+              </ul>
+              <div class="side-note" style="margin-top:10px;">OpenTofu provisions the hosts and network. Ansible configures them. mirriFeed is the example workload.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>Demo: inventory → syntax check → optional preview → explain <span class="mono">ok / changed / failed</span>.</span>
+          <span>Next: how we used AI as a coding assistant</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: AI usage -->
+      <section class="slide"
+        aria-label="Slide 6"
+        data-title="How we used AI"
+        data-notes="Describe AI as a local coding assistant, not an autonomous operator. The team used Copilot CLI / SDK in VS Code for focused tasks across Ansible, OpenTofu, documentation and slides. Human authors decided the design, reviewed and ran changes, and operated infrastructure with their own credentials. The AI could not reach the servers on its own; secrets were kept out of prompts and the repository.">
+        <div class="slide-head">
+          <div>
+            <div class="eyebrow">05 · AI in the workflow</div>
+            <h2>AI helped with the work. People owned the result.</h2>
+          </div>
+          <span class="tag">Human-directed · locally assisted</span>
+        </div>
+
+        <div class="grid-2" style="margin:auto 0; padding:12px 0; align-items:stretch;">
+          <div class="panel">
+            <div class="eyebrow c1" style="margin-bottom:8px;">Where AI helped</div>
+            <p style="margin:0; color:var(--muted);">Focused tasks across Ansible playbooks and roles, OpenTofu infrastructure, documentation, diagrams and this presentation.</p>
+            <div class="side-note" style="margin-top:12px;">Copilot CLI / SDK in VS Code, working locally with repository tools.</div>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c2" style="margin-bottom:8px;">How we worked</div>
+            <p style="margin:0; color:var(--muted);">We supplied task-specific prompts, kept changes scoped, and asked for plans or checks where useful. The authors made the design decisions.</p>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c3" style="margin-bottom:8px;">Review and verification</div>
+            <p style="margin:0; color:var(--muted);">Human authors reviewed and ran changes. They performed infrastructure and playbook operations themselves; AI did not independently access the servers.</p>
+          </div>
+          <div class="panel">
+            <div class="eyebrow c4" style="margin-bottom:8px;">Secrets stay private</div>
+            <p style="margin:0; color:var(--muted);">Vault passwords, SSH private keys and provider credentials were not given to AI or committed to the repository.</p>
+          </div>
+        </div>
+
+        <div class="slide-foot">
+          <span>AI was an assistant—not the owner or operator of the infrastructure.</span>
+          <span>Questions? · Klaudija Majamäki &amp; Jussi Sahlberg</span>
+        </div>
+      </section>
+
     </div>
-  </section>
-  <nav class="controls" aria-label="Slide navigation">
-    <span>VPC domination · Ansible</span>
-    <div><button id="prev" type="button" aria-label="Previous slide">←</button><span id="counter" aria-live="polite">1 / 7</span><button id="next" type="button" aria-label="Next slide">→</button></div>
-  </nav>
-  <div class="progress" aria-hidden="true"></div>
-</main>
-<script>
-  const slides = [...document.querySelectorAll('.slide')];
-  const previous = document.querySelector('#prev');
-  const next = document.querySelector('#next');
-  const counter = document.querySelector('#counter');
-  const progress = document.querySelector('.progress');
-  let current = 0;
-  function show(index) {
-    current = Math.max(0, Math.min(slides.length - 1, index));
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('active', i === current);
-      slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
-    });
-    previous.disabled = current === 0;
-    next.disabled = current === slides.length - 1;
-    counter.textContent = `${current + 1} / ${slides.length}`;
-    progress.style.width = `${(current + 1) / slides.length * 100}%`;
-  }
-  previous.addEventListener('click', () => show(current - 1));
-  next.addEventListener('click', () => show(current + 1));
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('a, button, input, textarea, select')) return;
-    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
-    if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
-    if (event.key === 'Home') show(0);
-    if (event.key === 'End') show(slides.length - 1);
-  });
-  show(0);
-</script>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-drawer">
+    <div class="notes-inner">
+      <div>
+        <strong style="color:var(--primary); text-transform:uppercase; letter-spacing:0.05em; margin-right:8px;">Speaker Notes:</strong>
+        <span id="notes-text" style="color:var(--muted);"></span>
+      </div>
+      <button id="btn-close-notes" type="button" class="btn">Hide</button>
+    </div>
+  </aside>
+
+  <!-- Footer Controls -->
+  <footer id="deck-footer">
+    <button id="btn-prev" type="button" class="btn">← Prev</button>
+    <div class="progress-wrap">
+      <div class="progress-track" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+        <div id="progress-bar" class="progress-fill" style="width:16.67%;"></div>
+      </div>
+      <span id="slide-counter" class="counter mono" aria-live="polite">1 / 6</span>
+    </div>
+    <button id="btn-next" type="button" class="btn">Next →</button>
+  </footer>
+
+  <!-- Slide Overview Modal -->
+  <div id="overview-modal">
+    <div class="overview-wrap">
+      <div class="overview-head">
+        <h3 style="margin:0; font-size:18px;">Slide Overview</h3>
+        <button id="btn-close-overview" type="button" class="btn">Close (Esc)</button>
+      </div>
+      <div id="overview-grid" class="grid-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const counter = document.getElementById('slide-counter');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTrack = document.querySelector('.progress-track');
+      const notesDrawer = document.getElementById('notes-drawer');
+      const notesText = document.getElementById('notes-text');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+      const rootEl = document.documentElement;
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${total}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        progressTrack.setAttribute('aria-valuemax', String(total));
+        progressTrack.setAttribute('aria-valuenow', String(current + 1));
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesText.textContent = slides[current].dataset.notes || '';
+        if (overviewModal.classList.contains('open')) buildOverview();
+      }
+
+      function toggleNotes() {
+        notesDrawer.classList.toggle('open');
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((s, i) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'overview-card';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span class="mono">Slide ${i + 1}</span>
+              ${i === current ? '<span style="color:var(--primary); font-weight:700;">Current</span>' : ''}
+            </div>
+            <div style="font-weight:600; font-size:14px;">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+          `;
+          card.addEventListener('click', () => {
+            showSlide(i);
+            overviewModal.classList.remove('open');
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function toggleOverview() {
+        const opening = !overviewModal.classList.contains('open');
+        if (opening) buildOverview();
+        overviewModal.classList.toggle('open');
+      }
+
+      function toggleTheme() {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const currentTheme = rootEl.getAttribute('data-theme') || (prefersDark ? 'dark' : 'light');
+        rootEl.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      document.getElementById('btn-close-notes').addEventListener('click', toggleNotes);
+      document.getElementById('btn-overview').addEventListener('click', toggleOverview);
+      document.getElementById('btn-close-overview').addEventListener('click', () => overviewModal.classList.remove('open'));
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+          overviewModal.classList.remove('open');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          showSlide(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(current - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          toggleNotes();
+        } else if (e.key.toLowerCase() === 'g') {
+          toggleOverview();
+        }
+      });
+
+      const topoDetails = {
+        internet: '<strong>Internet (IPv4):</strong> Reaches only <span class="mono">fi-hel1-lb1</span> public interface. Outbound VM traffic exits through <span class="mono">nat-gw-fi-hel1</span>.',
+        lb: '<strong>fi-hel1-lb1 (Essentials LB):</strong> Bridges <span class="mono">public</span> &amp; <span class="mono">dmz</span>. TCP 22 → <span class="mono">bastion-01</span>; TCP 80/443 → <span class="mono">proxy-01</span> (TLS passthrough).',
+        nat: '<strong>nat-gw-fi-hel1 (Essentials NAT GW):</strong> Attached to <span class="mono">SDN Router</span> for private VM outbound internet access.',
+        router: '<strong>SDN Router:</strong> Interconnects DMZ, MGMT, DB, and App subnets. Ignores UpCloud-managed <span class="mono">static_route</span> changes.',
+        dmz: '<strong>DMZ net (10.0.0.0/24):</strong> <span class="mono">bastion-01</span> (SSH jump host) and <span class="mono">proxy-01</span> (HTTP/HTTPS reverse proxy).',
+        mgmt: '<strong>MGMT net (10.0.1.0/24):</strong> <span class="mono">mgmt-01</span> (Starter) and <span class="mono">mon-01</span> (Premium). Allowed SSH &amp; SNMP to internal tiers.',
+        db: '<strong>DB net (10.0.2.0/24):</strong> <span class="mono">db-01</span> (Starter) protected by <span class="mono">db-servers</span> firewall (22 from DMZ/MGMT; 5432 &amp; 3306 from App).',
+        app: '<strong>App net (10.0.3.0/24):</strong> <span class="mono">app-01</span> (Starter) &amp; <span class="mono">app-02</span> (Premium), both protected by the <span class="mono">app-servers</span> firewall ruleset.'
+      };
+      const topoInspector = document.getElementById('topo-inspector');
+      document.querySelectorAll('.topo-node').forEach((node) => {
+        const id = node.dataset.node;
+        const inspect = () => {
+          if (topoDetails[id]) {
+            topoInspector.innerHTML = `<div>${topoDetails[id]}</div><span class="mono" style="color:var(--muted);">network.tf / compute.tf</span>`;
+          }
+        };
+        node.setAttribute('tabindex', '0');
+        node.setAttribute('role', 'button');
+        node.setAttribute('aria-label', `Inspect ${node.textContent.trim().replace(/\s+/g, ' ')}`);
+        node.addEventListener('click', inspect);
+        node.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            inspect();
+          }
+        });
+      });
+
+      showSlide(0);
+    })();
+  </script>
 </body>
 </html>
