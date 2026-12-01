@@ -244,3 +244,60 @@ ansible-playbook playbooks/<name>.yml --list-hosts     # show targeted hosts
 ansible-playbook playbooks/<name>.yml -vv              # verbose output
 ANSIBLE_CONFIG=ansible-local.cfg ansible-playbook playbooks/audit.yml --ask-vault-pass
 ```
+
+## Usage of AI
+
+AI coding assistance was used throughout this project (OpenTofu infrastructure, Ansible, documentation and presentation slides). The AI worked as an assistant in the repository: it read the files, proposed and made the changes, and ran commands. All changes were reviewed and run by the human authors, and the authors decided on the design. Secrets (vault password, SSH private keys, tokens) are never given to the AI or committed.
+
+### Harness
+
+- GitHub Copilot agent (Copilot CLI / Copilot SDK in VS Code) running locally in the repository with file read/edit, search, shell and `gh` tools.
+- Sessions were short and task-focused, one per topic, and prompts were written in the chat.
+- The AI could not reach the servers on its own: infrastructure and playbook runs were done by the authors with their own credentials (`UPCLOUD_TOKEN`, vault password file).
+
+### Models
+
+| Model | Used for |
+| --- | --- |
+| `claude-opus-5.5` | Planning (bootstrap and OpenTofu migration plans), architecture diagram and logo |
+| `claude-sonnet-5.5` | Presentation slides and this README |
+| `gpt-6.1-terra` | UpCloud infrastructure resources (networks, firewalls, computes, load balancer, costs, SSH jumphost docs) |
+| `gpt-6-luna` | Ansible inventory questions (SSH config, host naming, labels) |
+| `claude-haiku-4.5` | Small helper tasks in sessions |
+
+### Example prompts
+
+Infrastructure:
+
+```
+Add NAT GW named "nat-gw-fi-hel1" and attach it to "SDN Router".
+Add Load Balancer named "fi-hel1-lb1". Frontend is in Public network, listens TCP 22 port. Backend is bastion-01 compute and TCP port 22.
+Let's add firewall to "DB net". Rules:
+- Allow SSH from "DMZ net" and "MGMT net".
+- Allow Postgres and MySQL connections from "App net".
+- Allow all outbound connections.
+Create comprehensive plan move from terraform to opentofu in this project.
+```
+
+Ansible:
+
+```
+Let's work with plan. First task is create a bootstrap playbook with needed roles. This playbook expects vanilla Debian Trixie Linux system as target. It installs sudo package, creates sudoless group, creates user account for management tasks, adds user to sudoless group.
+Touch only to PLAN.md.
+In ansible, how I run command "uptime" in all "role=db" hosts? using `ansible` command?
+Is there a way to tell ansible always use hostname as ansible_host instead of ip address?
+```
+
+Documentation and presentation:
+
+```
+Update ./ansible/README.md to reflect playbooks, roles and tasks. Add also example snipplets how to use playbooks.
+Slide 04 / Plays and roles need improvement. Create block diagram where is playbook -> roles -> tasks are visible.
+Polish topology_infra.drawio to look professional. Do not edit original file, create a new file.
+```
+
+### Working practices
+
+- Ask for a plan first and keep changes scoped ("Touch only to PLAN.md", "Do not edit original file").
+- Verify with `--syntax-check`, `--check --diff` and `tofu plan` before applying.
+- Review AI-generated changes before committing. The AI is treated as an assistant, not as the owner of the code.
