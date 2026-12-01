@@ -1,0 +1,35 @@
+---
+- name: Check that pena has working passwordless sudo
+  ansible.builtin.command: sudo -n whoami
+  become: false
+  register: pena_sudo_check
+  changed_when: false
+
+- name: Verify that pena sudo works
+  ansible.builtin.assert:
+    that:
+      - pena_sudo_check.stdout == "root"
+    fail_msg: "User pena cannot use passwordless sudo"
+    success_msg: "User pena has working passwordless sudo"
+
+- name: Configure SSH hardening
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/00-ansible-hardening.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      PermitEmptyPasswords no
+      MaxAuthTries 3
+      LoginGraceTime 30
+      X11Forwarding no
+      AllowAgentForwarding no
+  notify: Restart SSH
+
+- name: Validate SSH configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false

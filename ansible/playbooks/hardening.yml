@@ -1,0 +1,6 @@
+---
+- name: Harden SSH access on servers
+  hosts: all:!app-02
+  become: true
+  roles:
+    - hardening

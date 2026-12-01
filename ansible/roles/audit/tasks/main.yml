@@ -1,0 +1,27 @@
+---
+- name: Check passwordless sudo for pena
+  ansible.builtin.command: sudo -n whoami
+  become: false
+  register: audit_sudo
+  changed_when: false
+
+- name: Check effective SSH configuration
+  ansible.builtin.command: sshd -T
+  register: audit_ssh
+  changed_when: false
+
+- name: Verify security settings
+  ansible.builtin.assert:
+    that:
+      - audit_sudo.stdout == "root"
+      - "'permitrootlogin no' in audit_ssh.stdout_lines"
+      - "'passwordauthentication no' in audit_ssh.stdout_lines"
+      - "'kbdinteractiveauthentication no' in audit_ssh.stdout_lines"
+      - "'pubkeyauthentication yes' in audit_ssh.stdout_lines"
+      - "'permitemptypasswords no' in audit_ssh.stdout_lines"
+      - "'maxauthtries 3' in audit_ssh.stdout_lines"
+      - "'logingracetime 30' in audit_ssh.stdout_lines"
+      - "'x11forwarding no' in audit_ssh.stdout_lines"
+      - "'allowagentforwarding no' in audit_ssh.stdout_lines"
+    success_msg: "Security audit passed"
+    fail_msg: "Security audit found settings that do not match the requirements"

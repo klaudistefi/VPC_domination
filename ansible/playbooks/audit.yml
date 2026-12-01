@@ -1,0 +1,6 @@
+---
+- name: Audit server security settings
+  hosts: all:!app-02
+  become: true
+  roles:
+    - audit
